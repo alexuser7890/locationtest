@@ -1,130 +1,222 @@
-
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ar" dir="rtl">
 <head>
-<meta charset="utf-8"/>
-<title>Asiacell Network Diagnostic</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#bd0029">
+<title>Asiacell | Internet Check</title>
 <style>
-    body {
-      font-family: Arial, sans-serif;
-      text-align: center;
-      padding: 50px;
-      background-color: #f5f5f5;
-    }
-    h1 {
-      color: #b80000;
-    }
-    button {
-      padding: 15px 30px;
-      font-size: 18px;
-      background-color: #b80000;
-      color: white;
-      border: none;
-      cursor: pointer;
-      border-radius: 8px;
-      margin: 10px;
-    }
-    .check-item {
-      margin: 20px auto;
-      width: 300px;
-      padding: 10px;
-      background: #fff;
-      border: 1px solid #ddd;
-      border-radius: 6px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-    .status {
-      font-weight: bold;
-      font-size: 18px;
-    }
-    .status.loading::after {
-      content: '⏳';
-    }
-    .status.success::after {
-      content: '✅';
-    }
-    .status.error::after {
-      content: '❌';
-    }
+:root{--red:#bd0029;--ink:#202838;--muted:#667386;--line:#e5e9ef;--bg:#f4f6fa;--green:#08764e}
+*{box-sizing:border-box} [hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.65 system-ui,-apple-system,Arial,sans-serif}
+main{max-width:760px;margin:auto;padding:0 15px 24px}
+header{background:linear-gradient(125deg,#d70032,#a50020);color:white;padding:23px 22px 64px;border-radius:0 0 30px 30px}
+.head{max-width:730px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.brand{font-size:29px;font-weight:850;letter-spacing:-1px;direction:ltr} .tag{font-size:12px;opacity:.8}
+.card{background:#fff;border:1px solid var(--line);border-radius:22px;padding:19px;margin-bottom:14px;box-shadow:0 5px 22px #17202f08;min-width:0}
+.hero{margin-top:-43px;position:relative;text-align:center} h1,h2,p{margin:0} h1{font-size:25px;line-height:1.3} h2{font-size:18px;margin-bottom:10px}
+.muted,small{color:var(--muted);font-size:12px} .hero p{margin:8px 0 12px}
+.warn{background:#fff1f3;color:#8c1431;border:1px solid #ffd9e2;border-radius:13px;padding:11px;margin:15px 0;text-align:start;font-weight:650;font-size:14px}
+button,select{font:inherit;border:1px solid var(--line);border-radius:12px;padding:11px 15px;background:white;color:var(--ink)} button{cursor:pointer;font-weight:700} button:disabled{opacity:.55;cursor:wait} .primary{background:var(--red);color:#fff;border:0;width:100%;padding:15px;font-size:16px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:13px}.actions button{flex:1} button:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #537bd3;outline-offset:3px}
+.progress{height:7px;border-radius:12px;background:#edf0f5;overflow:hidden;margin:14px 0 7px;direction:ltr}.progress i{display:block;height:100%;width:0;background:var(--red);transition:width .2s}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:12px}.tile{background:#f8f9fc;border:1px solid #edf0f4;border-radius:15px;padding:12px;min-width:0}.tile strong{display:block;font-size:25px;line-height:1.3;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}.tile small{display:block;margin-top:4px}.tile span{font-size:12px;color:var(--muted)}
+.scroll{overflow:auto} table{width:100%;border-collapse:collapse;font-size:13px} th,td{text-align:start;border-bottom:1px solid var(--line);padding:10px 7px;vertical-align:top;overflow-wrap:anywhere} th{background:#f7f8fa;color:var(--muted);font-weight:650} td:not(:first-child){font-variant-numeric:tabular-nums} .nowrap{white-space:nowrap}.good{color:var(--green)}.bad{color:#a90029}.neutral{color:var(--muted)}
+.note{font-size:12px;color:var(--muted);margin-top:10px} details summary{font-weight:700;cursor:pointer} details[open] summary{margin-bottom:12px} pre{direction:ltr;text-align:left;white-space:pre-wrap;overflow-wrap:anywhere;background:#182132;color:#edf1f7;padding:12px;border-radius:12px;font-size:11px;max-height:400px;overflow:auto}
+footer{text-align:center;color:var(--muted);font-size:11px;padding:12px}.lang{font-size:12px;padding:6px;background:#fff;color:var(--ink)}
+@media(max-width:420px){.card{padding:14px}.tile strong{font-size:21px}th,td{font-size:12px;padding:8px 5px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+.gauge{width:100%;max-width:210px;display:block;margin:auto}.tile.gauged{text-align:center}.deltaChart{display:grid;gap:14px;margin:18px 0;direction:ltr}.deltaItem{border-bottom:1px solid var(--line);padding-bottom:10px}.deltaTop{display:flex;justify-content:space-between;gap:8px;font-size:13px;align-items:center}.deltaTrack{position:relative;height:14px;background:#edf0f5;border-radius:8px;margin:8px 0}.deltaTrack:after{content:"";position:absolute;left:50%;height:100%;width:1px;background:#8892a2}.deltaFill{position:absolute;height:100%;border-radius:5px}.deltaValues{display:flex;justify-content:space-between;font-size:12px;color:var(--muted)}.smsbox{width:100%;border:1px solid var(--line);padding:10px;border-radius:10px;font:inherit;direction:ltr}.smsbody{min-height:110px;resize:vertical;font:12px monospace}.sectionlabel{font-size:12px;letter-spacing:1px;color:var(--muted);font-weight:700}.finding{border-inline-start:3px solid #b90029;background:#f8f9fc;padding:9px 12px;margin:8px 0;border-radius:8px}.gaugeLabel{font-size:10px;fill:#667386}.gaugeValue{font-size:22px;font-weight:750;fill:#202838}.gaugeUnit{font-size:10px;fill:#667386}
 </style>
 </head>
 <body>
-<h1>Network Quality Check</h1>
-<p>Click the button below to start diagnosing your network connection.</p>
-<button onclick="startCheck()">Start Diagnostic</button>
-
-<div id="results" style="margin-top:40px; display:none;">
-  <div class="check-item"><span>Network Type</span><span class="status" id="net-status"></span></div>
-  <div class="check-item"><span>Download Speed</span><span class="status" id="speed-status"></span></div>
-  <div class="check-item"><span>Location</span><span class="status" id="loc-status"></span></div>
-</div>
-
-<button id="send-btn" onclick="sendResultsViaSMS()" style="display:none;">📤 Send Results via SMS</button>
-
+<header><div class="head"><div><div class="brand">asiacell</div><div class="tag">PRODUCT QoE • V5.0 POC</div></div><select id="lang" class="lang" aria-label="Language"><option value="ar">العربية</option><option value="en">English</option><option value="ckb">کوردی</option></select></div></header>
+<main>
+<section class="card hero">
+<h1 data-t="title"></h1><p class="muted" data-t="intro"></p>
+<div class="warn" data-t="wifi"></div>
+<p class="note" data-t="privacy"></p>
+<button id="start" class="primary" data-t="start"></button>
+<div id="progressBox" hidden><div class="progress"><i id="bar"></i></div><div id="state" role="status" aria-live="polite"></div><small id="clock"></small></div>
+<button id="stop" style="margin-top:9px" hidden data-t="stop"></button>
+</section>
+<section id="results" hidden>
+<div class="card"><h2 data-t="overview"></h2><p id="stamp" class="muted"></p><div id="tiles" class="grid"></div><p class="note" data-t="speedNote"></p></div>
+<div class="card"><h2 data-t="services"></h2><div class="scroll"><table id="services"></table></div><p class="note" data-t="ottNote"></p></div>
+<div class="card"><h2 data-t="dns"></h2><div class="scroll"><table id="dns"></table></div><p class="note" data-t="dnsNote"></p></div>
+<div class="card"><h2 data-t="location"></h2><div class="scroll"><table id="location"></table></div></div>
+<div class="card"><h2 data-t="network"></h2><div class="scroll"><table id="network"></table></div><p class="note" data-t="netNote"></p></div>
+<div class="card" id="comparisonCard" hidden><h2 data-t="comparison"></h2><p class="note">Green = improvement · Red = deterioration · relative change, bars capped at ±100%</p><div id="deltaChart" class="deltaChart"></div><div class="scroll"><table id="comparison"></table></div><details style="margin-top:14px"><summary data-t="compareExtra"></summary><div class="scroll"><table id="comparisonDetails"></table></div></details><p class="note" data-t="compareNote"></p></div>
+<div class="card"><h2 data-t="findings"></h2><div id="findings"></div><details><summary data-t="raw"></summary><pre id="raw"></pre></details><div class="actions"><button id="export" data-t="export"></button><button id="shareFull">Share full report</button><button id="clear" data-t="clear"></button></div></div>
+<div class="card"><h2>إرسال التقرير الكامل / Full report SMS</h2><p class="note">SMS drafts are numbered. Send each part manually; message length, delivery and cost depend on the phone and operator. Includes both scans, location and IP. For large reports, sharing the JSON file is recommended.</p><label for="smsTo">Recipient / رقم المستلم</label><input id="smsTo" class="smsbox" type="tel" value="+9647701180059"><div class="actions"><button id="prepareSMS">Prepare full SMS</button><button id="summarySMS">Readable SMS</button></div><div id="smsPanel" hidden><p id="smsInfo" class="note"></p><textarea id="smsPart" class="smsbox smsbody" readonly></textarea><div class="actions"><button id="smsPrev">Previous</button><button id="smsNext">Next</button><button id="smsOpen">Open SMS draft</button><button id="smsCopy">Copy part</button></div><p class="note" id="smsNotice" role="status"></p></div></div>
+</section>
+<footer>Asiacell • Technology BU • Product QoE</footer>
+</main>
 <script>
-function delay(ms) {
-  return new Promise(resolve => setTimeout(resolve, ms));
+'use strict';
+// POC only. No automatic submission, no cookies, no complaint token in probes.
+// Before production: approve external endpoints, use owned test servers and review privacy.
+const CONFIG={total:20000,request:2200,gps:12000,downloadBytes:10000000,uploadBytes:3000000,assetCap:131072,
+  down:'https://speed.cloudflare.com/__down',up:'https://speed.cloudflare.com/__up',
+  // Replace these candidate public images with approved, stable service/CDN assets.
+  // An inaccessible asset is not a failed OTT service.
+  services:[
+    ['WhatsApp','www.whatsapp.com','https://www.whatsapp.com/favicon.ico'],
+    ['Facebook','www.facebook.com','https://www.facebook.com/favicon.ico'],
+    ['Instagram','www.instagram.com','https://www.instagram.com/favicon.ico'],
+    ['TikTok','www.tiktok.com','https://www.tiktok.com/favicon.ico'],
+    ['Snapchat','www.snapchat.com','https://www.snapchat.com/favicon.ico'],
+    ['YouTube','www.youtube.com','https://i.ytimg.com/vi/M7lc1UVf-VE/hqdefault.jpg'],
+    ['Google','www.google.com','https://www.google.com/images/branding/googlelogo/2x/googlelogo_color_272x92dp.png']
+  ]};
+const $=id=>document.getElementById(id);
+const WORDS={
+ title:['فحص جودة الإنترنت','Internet quality check','پشکنینی کوالێتی ئینتەرنێت'],
+ intro:['افحص اتصالك وموقعك بكبسة واحدة.','Check your connection and location in one tap.','پەیوەندی و شوێنەکەت بە یەک کلیک بپشکنە.'],
+ wifi:['قبل الاختبار: يرجى إطفاء Wi-Fi وتشغيل بيانات آسياسيل.','Before testing: turn off Wi-Fi and enable Asiacell mobile data.','پێش پشکنین Wi-Fi بکوژێنەوە و داتای ئاسیاسێل چالاک بکە.'],
+ privacy:['الفحص يطلب إذن الموقع ويرسل طلبات إلى الخدمات المذكورة وGoogle DNS وCloudflare وipify (ترى IP العام ومعلومات الطلب المعتادة، لا تُرسل الإحداثيات إليها). يستهلك حتى 13 MB من بيانات اختبار السرعة إضافة إلى طلبات الفحص؛ النتائج محلية حتى تصدّرها.','The test requests location and contacts the listed services, Google DNS, Cloudflare and ipify. They see connection IP and ordinary request metadata, not GPS coordinates. Uses up to 13 MB of speed-test payload plus small diagnostic requests; results stay local until exported.','پشکنین داوای ڕێگەی شوێن دەکات و پەیوەندی بە خزمەتگوزارییەکان و Google DNS و Cloudflare و ipify دەکات. IP دەبینن، نەک GPS. ئەنجامەکان لە پەڕەکە دەمێننەوە.'],
+ start:['ابدأ الاختبار','Start test','دەستپێکردنی پشکنین'],again:['إعادة الاختبار والمقارنة','Test again & compare','پشکنینەوە و بەراورد'],stop:['إيقاف','Stop','وەستاندن'],
+ overview:['أداء الإنترنت','Internet performance','ئەدای ئینتەرنێت'],services:['فحص خدمات التواصل','OTT service checks','پشکنینی خزمەتگوزارییەکان'],dns:['فحص DNS','DNS checks','پشکنینی DNS'],location:['الموقع الجغرافي','Location','شوێن'],network:['معلومات الاتصال والجهاز','Connection & device','پەیوەندی و ئامێر'],comparison:['مقارنة الاختبارين','Compare last two tests','بەراوردی دوو پشکنین'],findings:['ملاحظات فنية','Technical findings','تێبینی تەکنیکی'],raw:['النتائج التقنية الكاملة','Full technical results','ئەنجامە تەکنیکییەکان'],export:['تنزيل التقرير JSON','Export JSON','هەناردەی JSON'],clear:['مسح النتائج','Clear results','سڕینەوەی ئەنجام'],
+ speedNote:['عينات تدريجية إلى Cloudflare؛ ليست السرعة القصوى. الرفع يقيس زمن الطلب المؤكد كاملاً. القياس يتأثر بالسيرفر والمسار. زمن HTTPS ليس ICMP Ping، وفشل الطلبات ليس Packet Loss.','Adaptive Cloudflare samples, not maximum line speed. Download measures body transfer; upload measures acknowledged end-to-end transactions. Server and path affect results. HTTPS delay is not ICMP ping; request failures are not packet loss.','پێوانەی کورت بۆ Cloudflare؛ خێرایی زۆرترین نییە. HTTPS، ICMP Ping نییە.'],
+ ottNote:['زمن HEAD يقيس استلام استجابة فقط؛ HTTP opaque لا يكشف رمز الحالة. فحص الصورة اختياري تقنياً وقد يمنعه CORS. سرعة العينة تحت حمل مشترك وليست سرعة التطبيق.','HEAD timing measures response receipt only; opaque hides HTTP status. CORS may prevent image tests. Sample rate is under shared load, not app speed.','HEAD تەنها کاتی وەڵامە؛ opaque دۆخی HTTP ناشکاتەوە. CORS دەتوانێت پشکنین ڕابگرێت.'],
+ dnsNote:['DoH يختبر محلّلات Google وCloudflare، لا إعداد Private DNS في الهاتف. الفشل قد يكون بسبب الاتصال أو سياسة المتصفح.','DoH tests Google and Cloudflare resolvers, not handset Private DNS. Failure may reflect network or browser policy.','DoH ڕیسۆڵڤەری Google وCloudflare دەپشکنێت، نەک Private DNSی مۆبایل.'],
+ netNote:['ECT تقدير للأداء وليس 4G/5G الحقيقي. VPN وPrivate DNS وAPN وRF ونمط الشبكة لا تُقرأ مباشرة من الويب.','ECT is an estimate, not actual 4G/5G. VPN, Private DNS, APN, RF and preferred RAT are not exposed to web pages.','ECT خەمڵاندنی ئەدایە، نەک 4G/5G. VPN و Private DNS و RF لە وێب بەردەست نین.'],
+ compareExtra:['تفاصيل مقارنة الخدمات وDNS','Detailed service & DNS comparison','وردەکاری بەراوردی خزمەتگوزاری و DNS'],
+ compareNote:['المقارنة مع آخر اختبار في الصفحة نفسها؛ تغيير المسار أو الخادم أو ظروف الفحص قد يؤثر.','Compared with the preceding scan in this page. Path, server and conditions can affect results.','بەراورد لەگەڵ پشکنینی پێشوو لەم پەڕەیە؛ دۆخی جیاواز کاریگەرە.'],
+ phase1:['فحص الوصول وDNS…','Checking reachability & DNS…','پشکنینی پەیوەندی و DNS…'],phase2:['قياس التأخير والاستقرار…','Measuring delay & stability…','پێوانەی دواکەوتن…'],phase3:['قياس التنزيل والرفع…','Measuring download & upload…','پێوانەی داگرتن و بارکردن…'],phase4:['فحص عينات المحتوى…','Checking content samples…','پشکنینی نموونەی ناوەڕۆک…'],done:['اكتمل جمع النتائج','Results collected','ئەنجامەکان کۆکرانەوە'],partial:['نتائج جزئية','Partial results','ئەنجامی بەشەکی'],
+ na:['غير متاح','N/A','بەردەست نییە'],previous:['السابق','Previous','پێشوو'],current:['الحالي','Current','ئێستا'],change:['الفرق','Change','جیاوازی']
+};
+let lang='ar',current=null,previous=null,active=null,count=0;
+const t=k=>WORDS[k]?.[lang==='ar'?0:lang==='en'?1:2]||k;
+const num=x=>typeof x==='number'&&Number.isFinite(x)?x:null;
+const fmt=(x,u='')=>num(x)===null?t('na'):Math.round(x*10)/10+u;
+const med=a=>{a=a.filter(x=>num(x)!==null).sort((a,b)=>a-b);return a.length?(a[(a.length-1)>>1]+a[a.length>>1])/2:null};
+const round=x=>Math.round(x*10)/10;
+const token=()=>Math.random().toString(36).slice(2)+Date.now().toString(36);
+function url(base,params={}){const u=new URL(base);for(const [k,v] of Object.entries(params))u.searchParams.set(k,v);u.searchParams.set('_qoe',token());return u.href}
+function element(tag,text){const e=document.createElement(tag);if(text!==undefined)e.textContent=text;return e}
+function table(id,headers,rows){const e=$(id);e.replaceChildren();const head=element('thead'),h=element('tr');headers.forEach(x=>h.append(element('th',x)));head.append(h);e.append(head);const b=element('tbody');rows.forEach(row=>{const tr=element('tr');row.forEach(x=>tr.append(element('td',x??t('na'))));b.append(tr)});e.append(b)}
+function language(){lang=$('lang').value;document.documentElement.lang=lang;document.documentElement.dir=lang==='en'?'ltr':'rtl';document.querySelectorAll('[data-t]').forEach(e=>e.textContent=t(e.dataset.t));$('start').textContent=t(current?'again':'start');if(current){$('state').textContent=t(current.status==='partial'?'partial':'done');render()}}
+function net(){const c=navigator.connection||navigator.mozConnection||navigator.webkitConnection;return {onlineHint:navigator.onLine,transport:c?.type||null,estimatedClass:c?.effectiveType||null,estimatedRTT:num(c?.rtt),estimatedMbps:num(c?.downlink),browserSaveData:c?.saveData??null}}
+function timings(e){const d=(a,b)=>e&&e[b]>e[a]&&e[a]>0?round(e[b]-e[a]):null;return {dnsMs:d('domainLookupStart','domainLookupEnd'),connectMs:d('connectStart','connectEnd'),tlsMs:d('secureConnectionStart','connectEnd'),ttfbMs:d('requestStart','responseStart'),protocol:e?.nextHopProtocol||null}}
+function gps(signal){return new Promise(resolve=>{if(!window.isSecureContext||!navigator.geolocation){resolve({status:'unavailable_or_insecure'});return}let done=false,id=null;const finish=r=>{if(done)return;done=true;clearTimeout(timer);if(id!==null)navigator.geolocation.clearWatch(id);signal.removeEventListener('abort',abort);resolve(r)};const abort=()=>finish({status:'cancelled'});const timer=setTimeout(()=>finish({status:'timeout'}),CONFIG.gps);signal.addEventListener('abort',abort,{once:true});if(signal.aborted){abort();return}try{id=navigator.geolocation.watchPosition(p=>finish({status:'ok',latitude:p.coords.latitude,longitude:p.coords.longitude,accuracyM:p.coords.accuracy,altitudeM:p.coords.altitude,time:new Date(p.timestamp).toISOString()}),e=>finish({status:['unknown','permission_denied','position_unavailable','timeout'][e.code]||'error'}),{enableHighAccuracy:true,maximumAge:0,timeout:CONFIG.gps});if(done)navigator.geolocation.clearWatch(id)}catch(e){finish({status:'error'})}})}
+function bounded(p,ms){let timer;return Promise.race([Promise.resolve(p).catch(()=>null),new Promise(r=>{timer=setTimeout(()=>r(null),ms)})]).finally(()=>clearTimeout(timer))}
+async function device(){const ua=navigator.userAgent;const hints=await bounded(Promise.resolve().then(()=>navigator.userAgentData?.getHighEntropyValues?.(['model','platformVersion'])),1000);return {userAgent:ua,platform:navigator.userAgentData?.platform||navigator.platform||null,model:hints?.model||null,osVersion:hints?.platformVersion||null,language:navigator.language,serviceWorker:!!navigator.serviceWorker?.controller,secureContext:window.isSecureContext}}
+// A single cancellable request. No success is inferred from HTTP status 0.
+async function request(target,signal,{ms=CONFIG.request,mode='cors',method='GET',body,headers,cap=32768,kind='text',onBody}={}){
+ const controller=new AbortController(),start=performance.now();let expired=false,bytes=0,first=null,http=null,reader=null,type=null,parts=[];
+ const abort=()=>controller.abort();if(signal.aborted)return {status:'not_run',ms:null};signal.addEventListener('abort',abort,{once:true});
+ const timer=setTimeout(()=>{expired=true;controller.abort()},ms);
+ try{
+  const r=await fetch(target,{mode,method,body,headers,signal:controller.signal,cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer',redirect:'follow'});
+  if(controller.signal.aborted)throw Error('aborted');http=r.status||null;type=r.type;const headerMs=round(performance.now()-start);
+  if(r.type==='opaque')return {status:'response_opaque',ms:headerMs,http:null};
+  if(!r.ok)return {status:'http_error',ms:headerMs,http};
+  if(method==='HEAD')return {status:'ok',ms:headerMs,http};
+  if(kind==='image'&&!/^image\//i.test(r.headers.get('content-type')||''))return {status:'not_image',ms:headerMs,http};
+  const declared=Number(r.headers.get('content-length'));if(declared>cap)return {status:'size_limit',ms:headerMs,http};
+  if(!r.body&&r.status===204&&kind==='binary')return {status:'ok',http,ms:headerMs,headerMs,bytes:0,bodyMs:0};
+  if(!r.body?.getReader)return {status:'stream_unavailable',ms:headerMs,http};
+  reader=r.body.getReader();first=performance.now();
+  while(true){const q=await reader.read();if(controller.signal.aborted)throw Error('aborted');if(q.done)break;bytes+=q.value.byteLength;if(bytes>cap)throw Error('size_limit');if(bytes===q.value.byteLength)onBody?.(first);if(kind==='text')parts.push(q.value)}
+  const end=performance.now();const rt=performance.getEntriesByName(target).slice(-1)[0];
+  const result={status:'ok',http,ms:round(end-start),headerMs,bytes,bodyMs:round(end-first),bodyStart:first,bodyEnd:end,timing:timings(rt)};
+  if(kind==='text'){const buffer=new Uint8Array(bytes);let at=0;for(const p of parts){buffer.set(p,at);at+=p.length}result.text=new TextDecoder().decode(buffer)}
+  return result;
+ }catch(e){return {status:signal.aborted?'cancelled':expired?'timeout':e.message==='size_limit'?'size_limit':'inconclusive',http,ms:round(performance.now()-start),bytes:Math.min(bytes,cap),bodyMs:first===null?null:round(performance.now()-first),bodyStart:first,bodyEnd:performance.now()}}
+ finally{clearTimeout(timer);signal.removeEventListener('abort',abort);controller.abort();if(reader)try{reader.releaseLock()}catch(e){}}
 }
-
-let netResult = "Unknown";
-let speedResult = "Unknown";
-let locationResult = "Unknown";
-
-async function startCheck() {
-  document.getElementById("results").style.display = "block";
-  document.getElementById("send-btn").style.display = "none";
-
-  // Network Type Check
-  let netStatus = document.getElementById("net-status");
-  netStatus.className = "status loading";
-  await delay(1000);
-  let conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
-  if (conn && conn.effectiveType) {
-    netResult = conn.effectiveType;
-    netStatus.className = "status success";
-  } else {
-    netResult = "Unknown";
-    netStatus.className = "status error";
-  }
-
-  // Speed Check (Simulated)
-  let speedStatus = document.getElementById("speed-status");
-  speedStatus.className = "status loading";
-  await delay(1500);
-  speedResult = "Simulated: OK";
-  speedStatus.className = "status success";
-
-  // Location Check
-  let locStatus = document.getElementById("loc-status");
-  locStatus.className = "status loading";
-  navigator.geolocation.getCurrentPosition(
-    (pos) => {
-      const lat = pos.coords.latitude.toFixed(5);
-      const lon = pos.coords.longitude.toFixed(5);
-      locationResult = `https://maps.google.com/?q=${lat},${lon}`;
-      locStatus.className = "status success";
-      document.getElementById("send-btn").style.display = "inline-block";
-    },
-    (err) => {
-      locationResult = "Permission Denied";
-      locStatus.className = "status error";
-    }
-  );
+async function dns(provider,host,signal,type='A'){
+ const endpoint=provider==='Google'?'https://dns.google/resolve':'https://cloudflare-dns.com/dns-query';const u=new URL(endpoint);u.searchParams.set('name',host);u.searchParams.set('type',type);if(provider==='Google'){u.searchParams.set('edns_client_subnet','0.0.0.0/0');u.searchParams.set('random_padding',token())}
+ const r=await request(u.href,signal,{headers:{Accept:'application/dns-json'}});const {text,...out}=r;
+ if(r.status==='ok')try{const j=JSON.parse(text);const qtype=type==='A'?1:28;if(!Number.isInteger(j.Status)||!j.Question?.some(q=>q.name.toLowerCase().replace(/\.$/,'')===host&&q.type===qtype))throw Error();out.rcode=j.Status;out.answers=(j.Answer||[]).filter(a=>a.type===qtype||a.type===5).map(a=>({type:a.type,data:a.data,ttl:a.TTL}));out.status=j.Status!==0?'dns_error':out.answers.some(a=>a.type===qtype)?'ok':'no_records'}catch(e){out.status='invalid_response'}return {...out,provider,host,type};
 }
-
-function sendResultsViaSMS() {
-  const smsNumber = "+9647701180059";
-  const smsBody = encodeURIComponent(
-    `Asiacell Diagnostic Results:
-Network: ${netResult}
-Speed: ${speedResult}
-Location: ${locationResult}`
-  );
-  const smsLink = `sms:${smsNumber}?body=${smsBody}`;
-  window.location.href = smsLink;
+async function reach(s,signal){return request(url('https://'+s[1]+'/'),signal,{mode:'no-cors',method:'HEAD'})}
+async function ip(family,signal){const r=await request(url(family===4?'https://api.ipify.org':'https://api6.ipify.org',{format:'json'}),signal);const {text,...out}=r;if(r.status==='ok')try{const x=JSON.parse(text).ip;if(typeof x!=='string'||(family===4?!/^\d{1,3}(\.\d{1,3}){3}$/.test(x):!x.includes(':')))throw Error();out.ip=x}catch(e){out.status='invalid_response'}return out}
+async function ping(signal){const r=await request(url(CONFIG.down,{bytes:0}),signal,{ms:1100,cap:4096,kind:'binary'});if(r.status==='ok'&&r.bytes!==0)r.status='unexpected_body';return r}
+function sampleRate(r,min=65536){return r.status==='ok'&&r.bytes>=min&&r.bodyMs>=25?round(r.bytes*8/r.bodyMs/1000):null}
+// Adaptive single-stream transfer. No overlapping bulk download/upload.
+// Loaded probes must start and finish within a transfer window.
+async function adaptive(direction,signal){
+ const down=direction==='download', budget=down?CONFIG.downloadBytes:CONFIG.uploadBytes;
+ const maxMs=down?4700:3900, started=performance.now(), phaseEnd=started+maxMs;
+ let allocated=0, size=down?512000:256000, samples=[], loaded=[], chosen=null;
+ const phase=new AbortController(),abort=()=>phase.abort(); signal.addEventListener('abort',abort,{once:true}); if(signal.aborted)abort();
+ const timer=setTimeout(abort,maxMs);
+ try{while(!phase.signal.aborted && budget-allocated>=65536 && phaseEnd-performance.now()>250){
+  size=Math.min(size,budget-allocated); allocated+=size;
+  let transferStart=null,transferEnd=null,done=false; const local=[];
+  const probeController=new AbortController(),stopProbe=()=>probeController.abort();phase.signal.addEventListener('abort',stopProbe,{once:true});
+  let probeLoop=null;
+  const begin=at=>{transferStart=at;if(probeLoop)return;probeLoop=(async()=>{while(!done&&!probeController.signal.aborted&&local.length<8){const beginAt=performance.now();const p=await ping(probeController.signal);const endAt=performance.now();local.push({...p,beginAt,endAt});if(done||probeController.signal.aborted)break;await new Promise(r=>setTimeout(r,70));}})()};
+  const ms=Math.max(1,Math.min(down?2500:2100,phaseEnd-performance.now()));
+  let result;
+  try{if(down){result=await request(url(CONFIG.down,{bytes:size}),phase.signal,{ms,cap:size,kind:'binary',onBody:begin});}
+  else{const body=new Uint8Array(size);for(let i=0;i<size;i+=65536)crypto.getRandomValues(body.subarray(i,Math.min(i+65536,size)));begin(performance.now());result=await request(url(CONFIG.up),phase.signal,{method:'POST',body,ms,cap:16384,kind:'binary'});}
+  }finally{transferEnd=performance.now();done=true;stopProbe();if(probeLoop)await probeLoop;phase.signal.removeEventListener('abort',stopProbe);}
+  const windowEnd=down?(result.bodyEnd??transferEnd):transferEnd;
+  for(const p of local)loaded.push({...p,overlap:transferStart!==null&&p.beginAt>=transferStart&&p.endAt<=windowEnd&&p.status==='ok'});
+  if(down&&result.status==='ok'&&result.bytes!==size)result.status='unexpected_size';
+  const elapsed=down?result.bodyMs:result.ms, actual=down?(result.bytes||0):result.status==='ok'?size:0;
+  const valid=down?['ok','timeout','cancelled'].includes(result.status)&&actual>=65536&&elapsed>=60:result.status==='ok'&&elapsed>=60;
+  const sample={...result,requestedBytes:size,payloadBytes:actual,mbps:valid?round(actual*8/elapsed/1000):null,measurement:down?'body_transfer':'acknowledged_end_to_end',partial:result.status!=='ok'};
+  samples.push(sample); if(sample.mbps!==null&&(!chosen||actual>chosen.payloadBytes))chosen=sample;
+  if(result.status!=='ok')break;
+  const estimate=sample.mbps??(actual*8/Math.max(1,elapsed||result.ms)/1000);
+  size=Math.max(size*2,Math.ceil(estimate*125000*.85));
+ }}finally{clearTimeout(timer);signal.removeEventListener('abort',abort);phase.abort();}
+ const good=loaded.filter(x=>x.overlap);return {status:chosen?(chosen.partial?'partial_sample':'ok'):(samples.at(-1)?.status==='ok'?'insufficient_sample':samples.at(-1)?.status||'not_run'),mbps:chosen?.mbps??null,bytes:down?samples.reduce((a,x)=>a+(x.bytes||0),0):samples.reduce((a,x)=>a+x.payloadBytes,0),allocatedBytes:allocated,selectedSample:chosen,samples,loadedSamples:loaded,loadedMs:med(good.map(x=>x.ms)),loadedCount:good.length,loadedStats:stats(good,x=>x.status==='ok'),loadedMeaning:down?'HTTPS probes fully inside body transfer':'HTTPS probes during acknowledged upload transaction; not pure uplink interval'};
 }
+const download=signal=>adaptive('download',signal);
+const upload=signal=>adaptive('upload',signal);
+async function asset(s,signal){if(!s[2])return {status:'not_configured'};const r=await request(url(s[2]),signal,{ms:1800,kind:'image',cap:CONFIG.assetCap});return {...r,url:s[2],sampleMbps:sampleRate(r),sharedLoad:true}}
+const received=r=>r&&['ok','response_opaque','http_error'].includes(r.status);
+function stats(samples,valid){const a=samples.filter(valid).map(s=>s.ms);let diffs=[];for(let i=1;i<samples.length;i++)if(valid(samples[i-1])&&valid(samples[i]))diffs.push(Math.abs(samples[i].ms-samples[i-1].ms));return {median:med(a),min:a.length?Math.min(...a):null,max:a.length?Math.max(...a):null,variation:diffs.length?round(diffs.reduce((x,y)=>x+y,0)/diffs.length):null,valid:a.length,total:samples.length}}
+async function run(){if(active)return;smsGeneration++;$('smsPanel').hidden=true;smsParts=[];const c=new AbortController(),s=c.signal,start=performance.now();let reason=null;active={c,stop:()=>{reason='user_stop';c.abort()}};const deadline=setTimeout(()=>{reason='deadline';c.abort()},CONFIG.total);$('start').disabled=true;$('stop').hidden=false;$('lang').disabled=true;$('results').hidden=true;$('progressBox').hidden=false;const stage=k=>$('state').textContent=t(k);const tick=()=>{const elapsed=performance.now()-start;$('bar').style.width=Math.min(99,elapsed/CONFIG.total*100)+'%';$('clock').textContent=(elapsed/1000).toFixed(1)+' s'};tick();const timer=setInterval(tick,150);
+ const r={test:++count,startedAt:new Date().toISOString(),location:{status:'not_run'},networkStart:net(),device:null,events:[],services:CONFIG.services.map(a=>({name:a[0],host:a[1],reach:[],dns:[],asset:{status:'not_run'}})),idle:[],download:{status:'not_run'},upload:{status:'not_run'},ipv4:{status:'not_run'},ipv6:{status:'not_run'},dnsControl:[],pageLoad:timings(performance.getEntriesByType('navigation')[0]),limits:{packetLoss:'requires dedicated UDP/WebRTC endpoint',rf:'not exposed',vpn:'not exposed',privateDNS:'not exposed'}};
+ const log=e=>{if(r.events.length<30)r.events.push({event:e.type,atMs:round(performance.now()-start),visibility:document.visibilityState,network:net()})};const nc=navigator.connection||navigator.mozConnection||navigator.webkitConnection;window.addEventListener('online',log);window.addEventListener('offline',log);document.addEventListener('visibilitychange',log);nc?.addEventListener?.('change',log);
+ const loc=gps(s).then(x=>r.location=x);const dev=device().then(x=>r.device=x).catch(()=>{});
+ try{
+  if(!s.aborted){stage('phase2');for(let i=0;i<5&&!s.aborted;i++)r.idle.push(await ping(s));}
+  if(!s.aborted){stage('phase3');r.download=await download(s);if(!s.aborted)r.upload=await upload(s)}
+  if(!s.aborted)stage('phase1');
+  // Two waves of light requests; no bulk transfer in these waves.
+  for(const provider of ['Google','Cloudflare']){if(s.aborted)break;await Promise.all([ ...CONFIG.services.flatMap((v,i)=>[reach(v,s).then(x=>r.services[i].reach.push(x)),dns(provider,v[1],s).then(x=>r.services[i].dns.push(x))]),dns(provider,'example.com',s,'AAAA').then(x=>r.dnsControl.push(x)),...(provider==='Google'?[ip(4,s).then(x=>r.ipv4=x),ip(6,s).then(x=>r.ipv6=x)]:[]) ]);}
+  if(!s.aborted){stage('phase4');await Promise.all(CONFIG.services.map((v,i)=>asset(v,s).then(x=>r.services[i].asset=x)));}
+  await Promise.all([loc,dev]);
+ }catch(e){reason=reason||'unexpected_error';c.abort();await Promise.all([loc,dev]);}
+ finally{clearTimeout(deadline);clearInterval(timer);window.removeEventListener('online',log);window.removeEventListener('offline',log);document.removeEventListener('visibilitychange',log);nc?.removeEventListener?.('change',log);r.speedPayloadBudget={downloadBytes:CONFIG.downloadBytes,uploadBytes:CONFIG.uploadBytes};r.elapsedMs=round(performance.now()-start);r.status=reason?'partial':'finished';r.stopReason=reason;r.networkEnd=net();r.idleStats=stats(r.idle,x=>x.status==='ok');r.services.forEach(a=>a.summary=stats(a.reach,received));previous=current;current=r;active=null;$('start').disabled=false;$('start').textContent=t('again');$('stop').hidden=true;$('lang').disabled=false;$('bar').style.width='100%';stage(reason?'partial':'done');$('clock').textContent=fmt(r.elapsedMs/1000,' s');render()}
+}
+function status(r){if(!r)return t('na');return ({ok:'OK',response_opaque:'Response (opaque)',inconclusive:'Inconclusive',timeout:'Timeout',not_run:'Not run',cancelled:'Cancelled',http_error:'HTTP '+r.http,dns_error:'DNS RCODE '+r.rcode,no_records:'No records',size_limit:'Size limit',not_image:'Not image'})[r.status]||r.status}
+function gauge(value,max,unit){const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg');svg.setAttribute('viewBox','0 0 200 122');svg.setAttribute('class','gauge');svg.setAttribute('role','img');svg.setAttribute('aria-label',fmt(value,' '+unit)+'; scale 0 to '+max);const make=(tag,attrs,text)=>{const e=document.createElementNS(ns,tag);for(const [k,v] of Object.entries(attrs))e.setAttribute(k,v);if(text!==undefined)e.textContent=text;svg.append(e);return e};const arc='M 22 88 A 78 78 0 0 1 178 88';make('path',{d:arc,fill:'none',stroke:'#e4e9ef','stroke-width':12,'stroke-linecap':'round'});if(num(value)!==null){make('path',{d:arc,fill:'none',stroke:'#bd0029','stroke-width':12,'stroke-linecap':'round',pathLength:100,'stroke-dasharray':Math.max(0,Math.min(100,value/max*100))+' 100'});}for(let i=0;i<=4;i++){const ang=Math.PI*(1-i/4),x=100+91*Math.cos(ang),y=88-91*Math.sin(ang);make('text',{x:Math.max(8,Math.min(192,x)),y:Math.max(10,y),class:'gaugeLabel','text-anchor':'middle'},String(Math.round(max*i/4)));}make('text',{x:100,y:68,class:'gaugeValue','text-anchor':'middle'},num(value)===null?'N/A':String(round(value)));make('text',{x:100,y:83,class:'gaugeUnit','text-anchor':'middle'},unit);return svg}
+function metric(id,label,value,detail){const a=element('div');a.className='tile';a.append(element('span',label));const match=String(value).match(/^([0-9.]+) (Mbps|ms)$/);if(match||/Download sample|Upload sample|latency|variation/i.test(label)){const unit=match?.[2]||(/sample/i.test(label)?'Mbps':'ms'),v=match?Number(match[1]):null;const max=unit==='Mbps'?Math.max(100,Math.ceil((v||0)/100)*100):Math.max(500,Math.ceil((v||0)/500)*500);a.classList.add('gauged');a.append(gauge(v,max,unit));}else a.append(element('strong',value));a.append(element('small',detail));$(id).append(a)}
+function rate(r){return fmt(r?.mbps,' Mbps')}
+function pair(x){return x.valid+'/'+x.total}
+function dnsText(x){return x?status(x)+' · '+fmt(x.ms,' ms'):t('na')}
+function render(){const r=current;if(!r)return;$('results').hidden=false;$('stamp').textContent='Test #'+r.test+' · '+new Date(r.startedAt).toLocaleString()+' · '+fmt(r.elapsedMs/1000,' s')+' · '+t(r.status==='partial'?'partial':'done');$('tiles').replaceChildren();metric('tiles','Download sample',rate(r.download),status(r.download)+' · '+fmt(r.download.bytes,' B'));metric('tiles','Upload sample (end-to-end)',rate(r.upload),status(r.upload)+' · '+fmt(r.upload.bytes,' B'));metric('tiles','HTTPS latency',fmt(r.idleStats.median,' ms'),pair(r.idleStats)+' replies');metric('tiles','Response variation',fmt(r.idleStats.variation,' ms'),'Mean consecutive difference · '+pair(r.idleStats));metric('tiles','Download loaded latency',fmt(r.download.loadedMs,' ms'),(r.download.loadedCount||0)+' overlapping probes');metric('tiles','Upload loaded latency',fmt(r.upload.loadedMs,' ms'),(r.upload.loadedCount||0)+' overlapping transaction probes');metric('tiles','HTTPS request failures',r.idleStats.total-r.idleStats.valid+' / '+r.idleStats.total,'Not packet loss');
+ table('services',['Service','Response time','Replies','Image sample','Sample rate'],r.services.map(a=>[a.name,fmt(a.summary.median,' ms'),pair(a.summary)+' · '+a.reach.map(status).join(' / '),status(a.asset)+(a.asset.status==='ok'?' · '+fmt(a.asset.ms,' ms')+' / '+a.asset.bytes+' B':''),fmt(a.asset.sampleMbps,' Mbps')]));
+ table('dns',['Service','Google DoH','Cloudflare DoH'],r.services.map(a=>[a.name,dnsText(a.dns.find(x=>x.provider==='Google')),dnsText(a.dns.find(x=>x.provider==='Cloudflare'))]).concat([['example.com AAAA',dnsText(r.dnsControl.find(x=>x.provider==='Google')),dnsText(r.dnsControl.find(x=>x.provider==='Cloudflare'))]]));
+ const g=r.location;table('location',['Item','Value'],[['Status',g.status],['Latitude',num(g.latitude)===null?t('na'):g.latitude.toFixed(6)],['Longitude',num(g.longitude)===null?t('na'):g.longitude.toFixed(6)],['Accuracy',fmt(g.accuracyM,' m')],['Time UTC',g.time]]);
+ const n=r.networkEnd,d=r.device||{};table('network',['Item','Value'],[['IPv4 endpoint',status(r.ipv4)],['IPv6 endpoint',status(r.ipv6)],['IPv4 egress',r.ipv4.ip],['IPv6 egress',r.ipv6.ip],['Online hint',String(n.onlineHint)],['Connection type (if exposed)',n.transport],['Estimated performance class',n.estimatedClass],['Estimated RTT',fmt(n.estimatedRTT,' ms')],['Estimated downlink',fmt(n.estimatedMbps,' Mbps')],['Browser Save-Data',n.browserSaveData===null?t('na'):String(n.browserSaveData)],['Platform / model',[d.platform,d.model,d.osVersion].filter(Boolean).join(' ')||t('na')],['User-Agent',d.userAgent],['Initial page DNS timing',fmt(r.pageLoad.dnsMs,' ms')],['Initial page TLS timing',fmt(r.pageLoad.tlsMs,' ms')],['Connection/visibility events',String(r.events.length)],['Packet loss / RF / VPN / Private DNS','Not measured / not exposed']]);
+ $('comparisonCard').hidden=!previous;if(previous){const p=previous;const rows=[],extra=[];const add=(label,a,b,unit,target=rows)=>target.push([label,fmt(a,unit),fmt(b,unit),num(a)!==null&&num(b)!==null?(b-a>0?'+':'')+fmt(b-a,unit):t('na')]);add('Download sample',p.download.mbps,r.download.mbps,' Mbps');add('Upload sample',p.upload.mbps,r.upload.mbps,' Mbps');add('HTTPS latency',p.idleStats.median,r.idleStats.median,' ms');add('Response variation',p.idleStats.variation,r.idleStats.variation,' ms');add('Download loaded latency',p.download.loadedMs,r.download.loadedMs,' ms');add('Upload loaded latency',p.upload.loadedMs,r.upload.loadedMs,' ms');for(const a of r.services){const b=p.services.find(x=>x.name===a.name);add(a.name+' response',b.summary.median,a.summary.median,' ms');extra.push([a.name+' replies',pair(b.summary),pair(a.summary),'—']);add(a.name+' image load',b.asset.status==='ok'?b.asset.ms:null,a.asset.status==='ok'?a.asset.ms:null,' ms',extra);add(a.name+' sample rate',b.asset.sampleMbps,a.asset.sampleMbps,' Mbps',extra);for(const provider of ['Google','Cloudflare']){const x=b.dns.find(q=>q.provider===provider),y=a.dns.find(q=>q.provider===provider);extra.push([a.name+' '+provider+' DNS',dnsText(x),dnsText(y),x?.status==='ok'&&y?.status==='ok'?(y.ms-x.ms>0?'+':'')+fmt(y.ms-x.ms,' ms'):'—'])}}rows.push(['IPv4',status(p.ipv4),status(r.ipv4),'—'],['IPv6',status(p.ipv6),status(r.ipv6),'—']);const cols=['Metric',t('previous')+' #'+p.test,t('current')+' #'+r.test,t('change')];table('comparison',cols,rows);table('comparisonDetails',cols,extra);drawDelta(p,r)}
+ const notes=[];if(previous){for(const [label,a,b,lower] of [['Download',previous.download.mbps,r.download.mbps,false],['Upload',previous.upload.mbps,r.upload.mbps,false],['Idle HTTPS latency',previous.idleStats.median,r.idleStats.median,true]])if(num(a)!==null&&num(b)!==null&&a>0&&Math.abs(b/a-1)>=.25)notes.push(label+': '+round((b/a-1)*100)+'% versus previous scan; '+((b>a)!==lower?'improved':'deteriorated')+' (not a causal diagnosis).');}if(r.download.loadedCount>=2&&num(r.idleStats.median)!==null&&r.download.loadedMs-r.idleStats.median>=100)notes.push('Delay under download load increased by '+fmt(r.download.loadedMs-r.idleStats.median,' ms')+'; possible queueing, not proof of cell congestion.');for(const a of r.services)if(a.summary.total&&a.summary.valid<a.summary.total)notes.push(a.name+': '+a.summary.valid+'/'+a.summary.total+' responses observed; review timeouts and browser restrictions.');if(r.status==='partial')notes.push('Scan stopped or deadline reached: remaining tests are not evidence of failure.');if(r.idleStats.valid<r.idleStats.total)notes.push('Some HTTPS probes did not complete. Investigate the path or endpoint.');if(r.services.some(a=>a.summary.valid===0))notes.push('One or more OTT targets returned no observable response; browser policy, DNS, TLS, server or network may be involved.');if(r.services.some(a=>a.dns.some(x=>x.status==='dns_error')))notes.push('A public DNS resolver returned a DNS error; check the hostname and RCODE.');if(num(r.download.loadedMs)!==null&&num(r.idleStats.median)!==null)notes.push('Loaded vs idle HTTPS difference: '+fmt(r.download.loadedMs-r.idleStats.median,' ms')+' (overlapping HTTPS probes, not proof of congestion).');if(r.events.length||d.serviceWorker)notes.push('Connection/visibility change or Service Worker may affect timings.');notes.push('No single result proves that the customer has no issue.');$('findings').replaceChildren(...notes.map(x=>{const p=element('p',x);p.className='finding';return p}));$('raw').textContent=JSON.stringify({version:'5.0',previous,current},null,2);
+}
+function drawDelta(p,r){const root=$('deltaChart');root.replaceChildren();const rows=[['Download',p.download.mbps,r.download.mbps,'Mbps',false],['Upload',p.upload.mbps,r.upload.mbps,'Mbps',false],['Idle HTTPS',p.idleStats.median,r.idleStats.median,'ms',true],['Response variation',p.idleStats.variation,r.idleStats.variation,'ms',true],['Download loaded',p.download.loadedMs,r.download.loadedMs,'ms',true],['Upload loaded',p.upload.loadedMs,r.upload.loadedMs,'ms',true],...r.services.map((x,i)=>[x.name,p.services[i].summary.median,x.summary.median,'ms',true])];for(const [name,a,b,unit,lower] of rows){const item=element('div');item.className='deltaItem';const top=element('div');top.className='deltaTop';const pct=num(a)!==null&&num(b)!==null&&a>0?(b-a)/a*100:null;const change=num(a)!==null&&num(b)!==null?b-a:null;const sign=x=>x>0?'+':'';const label=element('b',name),val=element('b',change===null?'N/A':sign(change)+round(change)+' '+unit+(pct===null?'':' · '+sign(pct)+round(pct)+'%'));const improved=pct!==null&&pct!==0&&((pct<0)===lower);val.style.color=pct===null||pct===0?'#667386':improved?'#08764e':'#b90029';top.append(label,val);const track=element('div');track.className='deltaTrack';if(pct!==null){const width=Math.min(100,Math.abs(pct))/2,bar=element('div');bar.className='deltaFill';bar.style.width=width+'%';bar.style.left=(pct<0?50-width:50)+'%';bar.style.background=val.style.color;track.append(bar)}const values=element('div');values.className='deltaValues';values.append(element('span','Previous: '+fmt(a,' '+unit)),element('span','Current: '+fmt(b,' '+unit)));item.append(top,track,values);root.append(item)}}
+let smsParts=[],smsIndex=0,smsGeneration=0;
+function reportJSON(){return JSON.stringify({version:'5.0',previous,current})}
+function smsRender(){const part=smsParts[smsIndex];$('smsPart').value=part||'';$('smsInfo').textContent='Part '+(smsIndex+1)+' / '+smsParts.length+' · '+(part?.length||0)+' characters · manually send each draft';$('smsPrev').disabled=smsIndex===0;$('smsNext').disabled=smsIndex>=smsParts.length-1;}
+$('prepareSMS').onclick=async()=>{if(!current||active)return;const generation=++smsGeneration;const original=new TextEncoder().encode(reportJSON());let bytes=original,encoding='BASE64';$('prepareSMS').disabled=true;try{if(typeof CompressionStream==='function'){const compressed=new Uint8Array(await new Response(new Blob([original]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer());if(compressed.length<original.length){bytes=compressed;encoding='GZIP64';}}}catch{}finally{$('prepareSMS').disabled=false}if(generation!==smsGeneration||active||!current)return;let bin='';for(let i=0;i<bytes.length;i+=8192)bin+=String.fromCharCode(...bytes.subarray(i,i+8192));const encoded=btoa(bin);const chunks=encoded.match(/.{1,480}/g)||[];const id=Date.now().toString(36);smsParts=chunks.map((v,i)=>'QOE5 '+id+' '+(i+1)+'/'+chunks.length+' '+encoding+' '+v);smsIndex=0;$('smsPanel').hidden=false;smsRender();$('smsNotice').textContent='Full JSON, lossless '+encoding+'. Reassemble by report ID and part number; decode Base64'+(encoding==='GZIP64'?' then gzip-decompress':'')+' as UTF-8.';};
+$('summarySMS').onclick=()=>{if(!current||active)return;smsGeneration++;const lines=[];for(const r of [previous,current].filter(Boolean)){lines.push('QOE5 Test '+r.test+' '+r.startedAt,'Status '+r.status+'; '+fmt(r.elapsedMs/1000,' s'),'DL '+rate(r.download)+' UL '+rate(r.upload),'Idle '+fmt(r.idleStats.median,' ms')+'; variation '+fmt(r.idleStats.variation,' ms'),'Loaded DL '+fmt(r.download.loadedMs,' ms')+' UL '+fmt(r.upload.loadedMs,' ms'),'GPS '+(r.location.status==='ok'?r.location.latitude+','+r.location.longitude+' +/-'+r.location.accuracyM+'m':r.location.status),'IPv4 '+(r.ipv4.ip||status(r.ipv4))+' IPv6 '+(r.ipv6.ip||status(r.ipv6)));for(const a of r.services){lines.push(a.name+' '+fmt(a.summary.median,' ms')+' '+pair(a.summary)+'; G DNS '+dnsText(a.dns.find(x=>x.provider==='Google'))+'; CF DNS '+dnsText(a.dns.find(x=>x.provider==='Cloudflare'))+'; image '+status(a.asset)+' '+fmt(a.asset.ms,' ms')+'; rate '+fmt(a.asset.sampleMbps,' Mbps'));}}const text=lines.join('\n');const chunks=[];let chunk='';for(const line of text.split('\n')){if(chunk.length+line.length+1>440&&chunk){chunks.push(chunk);chunk='';}chunk+=(chunk?'\n':'')+line;}if(chunk)chunks.push(chunk);const id=Date.now().toString(36);smsParts=chunks.map((x,i)=>'QOE5 SUMMARY '+id+' '+(i+1)+'/'+chunks.length+'\n'+x);smsIndex=0;$('smsPanel').hidden=false;smsRender();$('smsNotice').textContent='Readable summary only; use Prepare full SMS or Share full report for every raw measurement.';};
+$('smsPrev').onclick=()=>{if(smsIndex>0){smsIndex--;smsRender()}};$('smsNext').onclick=()=>{if(smsIndex<smsParts.length-1){smsIndex++;smsRender()}};
+$('smsOpen').onclick=()=>{const phone=$('smsTo').value.trim();if(!/^\+?[0-9]{5,15}$/.test(phone)){ $('smsNotice').textContent='Enter a valid recipient number.';return;}if(!smsParts[smsIndex])return;const ios=/iPhone|iPad|iPod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);location.href='sms:'+phone+(ios?'&':'?')+'body='+encodeURIComponent(smsParts[smsIndex]);$('smsNotice').textContent='Draft requested. If the body is empty, use Copy part and paste manually. No delivery confirmation.';};
+$('smsCopy').onclick=async()=>{try{await navigator.clipboard.writeText(smsParts[smsIndex]);$('smsNotice').textContent='Copied.'}catch{ $('smsPart').focus();$('smsPart').select();$('smsNotice').textContent='Copy selected text manually.'}};
+$('shareFull').onclick=async()=>{if(!current)return;const file=new File([JSON.stringify({version:'5.0',previous,current},null,2)],'Asiacell_QoE_Report.json',{type:'application/json'});try{if(navigator.canShare?.({files:[file]})){await navigator.share({files:[file],title:'Asiacell QoE report'});return;}}catch(e){if(e.name==='AbortError')return;}$('export').click()};
+$('start').onclick=run;$('stop').onclick=()=>active?.stop();$('lang').onchange=language;
+$('clear').onclick=()=>{if(active)return;current=previous=null;count=0;smsGeneration++;smsParts=[];$('smsPanel').hidden=true;$('smsPart').value='';$('results').hidden=true;$('progressBox').hidden=true;$('raw').textContent='';$('start').textContent=t('start')};
+$('export').onclick=()=>{if(!current)return;const b=new Blob([JSON.stringify({version:'5.0',previous,current},null,2)],{type:'application/json'}),u=URL.createObjectURL(b),a=element('a');a.href=u;a.download='Asiacell_QoE_Test_'+current.test+'.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000)};
+window.addEventListener('pagehide',()=>active?.stop());language();
 </script>
 </body>
 </html>
