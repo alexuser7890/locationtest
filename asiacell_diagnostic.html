@@ -2,142 +2,1968 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8"/>
-<title>Asiacell Network Diagnostic</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#c90019">
+
+<title>Asiacell | Smart Network Diagnostics</title>
+
 <style>
-    body {
-      font-family: Arial, sans-serif;
-      text-align: center;
-      padding: 50px;
-      background-color: #f5f5f5;
+
+:root {
+    --red: #c90019;
+    --dark-red: #a50015;
+    --dark: #18212f;
+    --muted: #788394;
+    --background: #f4f6fa;
+    --green: #16a36b;
+    --border: #e8ebf0;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont,
+                 "Segoe UI", Arial, sans-serif;
+    background: var(--background);
+    color: var(--dark);
+    min-height: 100vh;
+}
+
+button {
+    font-family: inherit;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+}
+
+button:disabled {
+    opacity: .55;
+    cursor: not-allowed;
+}
+
+.header {
+    background: linear-gradient(135deg, #e00020, #a50015);
+    color: white;
+    padding: 24px 22px 85px;
+    border-radius: 0 0 32px 32px;
+}
+
+.header-inner {
+    max-width: 680px;
+    margin: auto;
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.logo {
+    font-size: 29px;
+    font-weight: 800;
+    letter-spacing: -1px;
+}
+
+.version {
+    font-size: 11px;
+    border: 1px solid #ffffff55;
+    background: #ffffff18;
+    padding: 7px 12px;
+    border-radius: 30px;
+}
+
+.header h1 {
+    font-size: 26px;
+    margin: 30px 0 8px;
+    line-height: 1.35;
+}
+
+.header p {
+    color: #ffffffcc;
+    font-size: 13px;
+    margin: 0;
+    line-height: 1.7;
+}
+
+.container {
+    max-width: 680px;
+    margin: -55px auto 0;
+    padding: 0 16px 25px;
+    position: relative;
+}
+
+.card {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 24px;
+    padding: 23px;
+    margin-bottom: 16px;
+    box-shadow: 0 8px 30px #192b4510;
+}
+
+.language {
+    display: flex;
+    gap: 6px;
+    background: #f2f4f7;
+    border-radius: 13px;
+    padding: 5px;
+}
+
+.language button {
+    flex: 1;
+    border: none;
+    background: transparent;
+    color: #697587;
+    padding: 11px 4px;
+    font-size: 13px;
+    font-weight: 600;
+    border-radius: 10px;
+    transition: .25s;
+}
+
+.language button.active {
+    background: white;
+    color: var(--red);
+    box-shadow: 0 2px 8px #0000000d;
+}
+
+.scan-area {
+    text-align: center;
+    padding-top: 27px;
+}
+
+.radar {
+    width: 156px;
+    height: 156px;
+    margin: 5px auto 23px;
+    border-radius: 50%;
+    position: relative;
+    background: #fff1f3;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid #f8d6dc;
+}
+
+.radar::before,
+.radar::after {
+    content: "";
+    position: absolute;
+    border: 1px solid #edb5be;
+    border-radius: 50%;
+}
+
+.radar::before {
+    inset: 17px;
+}
+
+.radar::after {
+    inset: 34px;
+}
+
+.radar.scanning::before {
+    animation: pulse 1.7s infinite;
+}
+
+.radar.scanning::after {
+    animation: pulse 1.7s .5s infinite;
+}
+
+.radar.scanning {
+    background: conic-gradient(
+        from 0deg,
+        #fff1f3,
+        #f4a9b5,
+        #fff1f3
+    );
+    animation: rotate 3s linear infinite;
+}
+
+.radar.scanning .signal-icon {
+    animation: rotate 3s linear infinite reverse;
+}
+
+@keyframes pulse {
+    0% { transform: scale(.9); opacity: 1; }
+    100% { transform: scale(1.5); opacity: 0; }
+}
+
+@keyframes rotate {
+    to { transform: rotate(360deg); }
+}
+
+.signal-icon {
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    gap: 6px;
+    width: 66px;
+    height: 52px;
+    position: relative;
+    z-index: 2;
+}
+
+.signal-icon span {
+    width: 11px;
+    background: var(--red);
+    border-radius: 4px;
+}
+
+.signal-icon span:nth-child(1) { height: 15px; }
+.signal-icon span:nth-child(2) { height: 25px; }
+.signal-icon span:nth-child(3) { height: 37px; }
+.signal-icon span:nth-child(4) { height: 50px; }
+
+.radar.complete {
+    background: #e8faf1;
+    border-color: #b9e8cf;
+}
+
+.radar.complete::before,
+.radar.complete::after {
+    border-color: #b9e8cf;
+}
+
+.radar.complete .signal-icon {
+    display: none;
+}
+
+.check-icon {
+    display: none;
+    color: var(--green);
+    font-size: 58px;
+    font-weight: bold;
+    z-index: 3;
+}
+
+.radar.complete .check-icon {
+    display: block;
+}
+
+.scan-area h2 {
+    font-size: 21px;
+    margin: 0 0 10px;
+}
+
+.description {
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.8;
+    margin: 0 0 23px;
+}
+
+.primary-button {
+    width: 100%;
+    padding: 17px;
+    border: none;
+    border-radius: 14px;
+    background: linear-gradient(135deg, #e00020, #b00018);
+    color: white;
+    font-size: 15px;
+    font-weight: 700;
+    box-shadow: 0 7px 18px #c9001926;
+    transition: transform .2s;
+}
+
+.primary-button:active {
+    transform: scale(.98);
+}
+
+.progress-area {
+    display: none;
+    margin-top: 20px;
+}
+
+.progress-track {
+    height: 7px;
+    background: #edf0f4;
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.progress-bar {
+    width: 0;
+    height: 100%;
+    background: var(--red);
+    border-radius: 10px;
+    transition: width .5s ease;
+}
+
+.progress-text {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 10px;
+}
+
+.privacy {
+    font-size: 11px;
+    color: var(--muted);
+    line-height: 1.7;
+    margin: 16px 0 0;
+}
+
+.section-title {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 17px;
+}
+
+.section-title h3 {
+    margin: 0;
+    font-size: 16px;
+}
+
+.status-badge {
+    font-size: 10px;
+    padding: 6px 9px;
+    border-radius: 20px;
+    background: #edf0f4;
+    color: #687486;
+}
+
+.status-badge.online {
+    color: #118650;
+    background: #e6f8ee;
+}
+
+.results-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+}
+
+.metric {
+    background: #f8f9fc;
+    border: 1px solid #edf0f4;
+    border-radius: 15px;
+    padding: 15px 12px;
+    min-height: 103px;
+    overflow-wrap: anywhere;
+}
+
+.metric-icon {
+    font-size: 19px;
+    margin-bottom: 10px;
+}
+
+.metric-label {
+    font-size: 11px;
+    color: var(--muted);
+    margin-bottom: 7px;
+}
+
+.metric-value {
+    font-size: 17px;
+    font-weight: 700;
+    line-height: 1.4;
+}
+
+.metric-value.small {
+    font-size: 12px;
+    font-weight: 500;
+}
+
+.metric-value.good {
+    color: var(--green);
+}
+
+.metric-value.unavailable {
+    color: #929baa;
+    font-size: 11px;
+    font-weight: 500;
+}
+
+.detail-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    border-bottom: 1px solid var(--border);
+    padding: 13px 0;
+    font-size: 13px;
+}
+
+.detail-row:last-child {
+    border-bottom: none;
+}
+
+.detail-label {
+    color: var(--muted);
+}
+
+.detail-value {
+    text-align: end;
+    font-weight: 600;
+    max-width: 60%;
+    overflow-wrap: anywhere;
+}
+
+.notice {
+    background: #f6f7fa;
+    border-radius: 12px;
+    padding: 13px;
+    margin-top: 15px;
+    color: #788394;
+    font-size: 11px;
+    line-height: 1.7;
+}
+
+.map-link {
+    display: block;
+    text-align: center;
+    padding: 13px;
+    border-radius: 12px;
+    background: #fff1f3;
+    color: var(--red);
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 600;
+    margin-top: 14px;
+}
+
+.secondary-button {
+    width: 100%;
+    padding: 14px;
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 13px;
+    font-size: 14px;
+    color: var(--dark);
+    font-weight: 600;
+    margin-top: 10px;
+}
+
+.hidden {
+    display: none !important;
+}
+
+.footer {
+    text-align: center;
+    color: #939cab;
+    font-size: 11px;
+    line-height: 1.8;
+    padding: 10px;
+}
+
+@media (max-width: 360px) {
+    .card { padding: 17px; }
+    .metric-value { font-size: 15px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation: none !important;
+        transition: none !important;
     }
-    h1 {
-      color: #b80000;
-    }
-    button {
-      padding: 15px 30px;
-      font-size: 18px;
-      background-color: #b80000;
-      color: white;
-      border: none;
-      cursor: pointer;
-      border-radius: 8px;
-      margin-top: 10px;
-    }
-    .check-item {
-      margin: 20px auto;
-      width: 320px;
-      padding: 10px;
-      background: #fff;
-      border: 1px solid #ddd;
-      border-radius: 6px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-    }
-    .status {
-      font-weight: bold;
-      font-size: 18px;
-    }
-    .status.loading::after {
-      content: '⏳';
-    }
-    .status.success::after {
-      content: '✅';
-    }
-    .status.error::after {
-      content: '❌';
-    }
-    .hidden {
-      display: none;
-    }
+}
+
 </style>
 </head>
+
 <body>
-<h1>Network Quality Check</h1>
-<p>Click the button below to start diagnosing your network connection.</p>
-<button onclick="startCheck()">Start Diagnostic</button>
-<div id="results" style="margin-top:40px; display:none;">
-  <div class="check-item">
-    <span>Checking Network Type</span>
-    <span class="status" id="net-status"></span>
-    <span id="network-type" class="hidden"></span>
-  </div>
-  <div class="check-item">
-    <span>Checking Download Speed</span>
-    <span class="status" id="speed-status"></span>
-    <span id="download-speed" class="hidden"></span>
-  </div>
-  <div class="check-item">
-    <span>Checking Location</span>
-    <span class="status" id="loc-status"></span>
-    <span id="location" class="hidden"></span>
-  </div>
-</div>
-<button onclick="sendResultsViaSMS()" style="display:none;" id="sendBtn">📤 إرسال النتائج إلى أسياسيل برسالة SMS</button>
+
+<header class="header">
+    <div class="header-inner">
+        <div class="brand">
+            <div class="logo">asiacell</div>
+            <div class="version">V2.0 • POC</div>
+        </div>
+
+        <h1 data-i18n="title">
+            Smart Network Diagnostics
+        </h1>
+
+        <p data-i18n="subtitle">
+            A smarter way to understand your network experience.
+        </p>
+    </div>
+</header>
+
+<main class="container">
+
+    <section class="card">
+
+        <div class="language">
+            <button id="lang-en"
+                class="active"
+                onclick="setLanguage('en')">English</button>
+
+            <button id="lang-ar"
+                onclick="setLanguage('ar')">العربية</button>
+
+            <button id="lang-ckb"
+                onclick="setLanguage('ckb')">کوردی</button>
+        </div>
+
+        <div class="scan-area">
+
+            <div class="radar" id="radar">
+                <div class="signal-icon">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </div>
+                <div class="check-icon">✓</div>
+            </div>
+
+            <h2 id="scan-title" data-i18n="scanTitle">
+                Network Health Check
+            </h2>
+
+            <p class="description" data-i18n="description">
+                Scan your location, device and available
+                network information to help us investigate
+                your complaint.
+            </p>
+
+            <button class="primary-button"
+                id="scan-button"
+                onclick="startScan()"
+                data-i18n="start">
+                Start Diagnostic Scan
+            </button>
+
+            <div class="progress-area" id="progress-area">
+
+                <div class="progress-track">
+                    <div class="progress-bar"
+                        id="progress-bar"></div>
+                </div>
+
+                <div class="progress-text">
+                    <span id="progress-status"
+                        aria-live="polite">Preparing...</span>
+                    <span id="progress-percent">0%</span>
+                </div>
+
+            </div>
+
+            <p class="privacy" data-i18n="privacy">
+                Your location is accessed only with your permission.
+                Review your results before sharing them.
+            </p>
+
+        </div>
+    </section>
+
+    <!-- NETWORK RESULTS -->
+
+    <section class="card hidden" id="network-card">
+
+        <div class="section-title">
+            <h3 data-i18n="network">Network Diagnostics</h3>
+            <span class="status-badge" id="online-badge">--</span>
+        </div>
+
+        <div class="results-grid">
+
+            <div class="metric">
+                <div class="metric-icon">📶</div>
+                <div class="metric-label"
+                    data-i18n="connection">Connection Type</div>
+                <div class="metric-value"
+                    id="connection-type">--</div>
+            </div>
+
+            <div class="metric">
+                <div class="metric-icon">📡</div>
+                <div class="metric-label"
+                    data-i18n="effective">Effective Connection</div>
+                <div class="metric-value"
+                    id="effective-type">--</div>
+            </div>
+
+            <div class="metric">
+                <div class="metric-icon">⚡</div>
+                <div class="metric-label"
+                    data-i18n="bandwidth">Estimated Bandwidth</div>
+                <div class="metric-value"
+                    id="bandwidth">--</div>
+            </div>
+
+            <div class="metric">
+                <div class="metric-icon">⏱</div>
+                <div class="metric-label"
+                    data-i18n="rtt">Estimated RTT</div>
+                <div class="metric-value"
+                    id="rtt">--</div>
+            </div>
+
+            <div class="metric">
+                <div class="metric-icon">🌐</div>
+                <div class="metric-label"
+                    data-i18n="response">HTTPS Response Time</div>
+                <div class="metric-value"
+                    id="response-time">--</div>
+            </div>
+
+            <div class="metric">
+                <div class="metric-icon">📊</div>
+                <div class="metric-label"
+                    data-i18n="stability">HTTPS Request Success</div>
+                <div class="metric-value"
+                    id="stability">--</div>
+            </div>
+
+            <div class="metric">
+                <div class="metric-icon">〰️</div>
+                <div class="metric-label"
+                    data-i18n="variation">Response Variation</div>
+                <div class="metric-value"
+                    id="variation">--</div>
+            </div>
+
+            <div class="metric">
+                <div class="metric-icon">🔄</div>
+                <div class="metric-label"
+                    data-i18n="requests">Successful Requests</div>
+                <div class="metric-value"
+                    id="requests">--</div>
+            </div>
+
+        </div>
+
+        <div class="notice" data-i18n="networkNotice">
+            Network estimates depend on browser support.
+            Effective connection type does not identify the
+            actual cellular radio technology.
+        </div>
+
+    </section>
+
+    <!-- RADIO FREQUENCY INFORMATION -->
+
+    <section class="card hidden" id="rf-card">
+
+        <div class="section-title">
+            <h3 data-i18n="radio">Radio & Signal Information</h3>
+            <span class="status-badge">RF</span>
+        </div>
+
+        <div id="rf-results"></div>
+
+        <div class="notice" data-i18n="rfNotice">
+            Direct modem and radio measurements are not
+            exposed to standard mobile browsers.
+            Native application integration may be required.
+        </div>
+
+    </section>
+
+    <!-- LOCATION RESULTS -->
+
+    <section class="card hidden" id="location-card">
+
+        <div class="section-title">
+            <h3 data-i18n="location">Location Information</h3>
+            <span class="status-badge">GPS</span>
+        </div>
+
+        <div class="detail-row">
+            <span class="detail-label"
+                data-i18n="latitude">Latitude</span>
+            <span class="detail-value" id="latitude">--</span>
+        </div>
+
+        <div class="detail-row">
+            <span class="detail-label"
+                data-i18n="longitude">Longitude</span>
+            <span class="detail-value" id="longitude">--</span>
+        </div>
+
+        <div class="detail-row">
+            <span class="detail-label"
+                data-i18n="accuracy">Location Accuracy</span>
+            <span class="detail-value" id="accuracy">--</span>
+        </div>
+
+        <div class="detail-row">
+            <span class="detail-label"
+                data-i18n="altitude">Altitude</span>
+            <span class="detail-value" id="altitude">--</span>
+        </div>
+
+        <div class="detail-row">
+            <span class="detail-label"
+                data-i18n="locationStatus">Location Status</span>
+            <span class="detail-value" id="location-status">--</span>
+        </div>
+
+        <a class="map-link hidden"
+            id="map-link"
+            target="_blank"
+            rel="noopener noreferrer"
+            data-i18n="viewMap">
+            View Location on Map
+        </a>
+
+    </section>
+
+    <!-- DEVICE RESULTS -->
+
+    <section class="card hidden" id="device-card">
+
+        <div class="section-title">
+            <h3 data-i18n="device">Device Information</h3>
+            <span class="status-badge">DEVICE</span>
+        </div>
+
+        <div id="device-results"></div>
+
+    </section>
+
+    <!-- SHARING -->
+
+    <section class="card hidden" id="share-card">
+
+        <div class="section-title">
+            <h3 data-i18n="shareTitle">Share Diagnostic Results</h3>
+        </div>
+
+        <p class="description" data-i18n="shareDescription">
+            Share the collected information with the
+            technical support team.
+        </p>
+
+        <button class="primary-button"
+            onclick="sendSMS()"
+            data-i18n="sendSMS">
+            Send Results via SMS
+        </button>
+
+        <button class="secondary-button"
+            onclick="shareResults()"
+            data-i18n="share">
+            Share / Export Results
+        </button>
+
+        <button class="secondary-button"
+            onclick="copyResults()"
+            data-i18n="copy">
+            Copy Diagnostic Report
+        </button>
+
+        <button class="secondary-button"
+            onclick="startScan()"
+            data-i18n="rescan">
+            Run Scan Again
+        </button>
+
+    </section>
+
+    <footer class="footer">
+        Asiacell • Product QoE<br>
+        Smart Network Diagnostics V2.0<br>
+        Technology BU | Proof of Concept
+    </footer>
+
+</main>
 
 <script>
-function delay(ms) {
-  return new Promise(resolve => setTimeout(resolve, ms));
+
+"use strict";
+
+/* =========================================
+   CONFIGURATION
+========================================= */
+
+const CONFIG = {
+    smsNumber: "+9647701180059",
+    requestCount: 5,
+    requestTimeout: 6000,
+    locationTimeout: 15000,
+
+    // Same-origin page used for HTTPS response testing.
+    // Replace with a dedicated lightweight endpoint
+    // when integrating with Digital backend.
+    testURL: window.location.pathname
+};
+
+let currentLang = "en";
+let scanRunning = false;
+let diagnostic = null;
+
+const $ = id => document.getElementById(id);
+
+const ua = navigator.userAgent;
+
+const isiOS =
+    /iPhone|iPad|iPod/i.test(ua) ||
+    (navigator.platform === "MacIntel" &&
+     navigator.maxTouchPoints > 1);
+
+const isAndroid = /Android/i.test(ua);
+
+
+/* =========================================
+   TRANSLATIONS
+========================================= */
+
+const translations = {
+
+en: {
+    title: "Smart Network Diagnostics",
+    subtitle: "A smarter way to understand your network experience.",
+    scanTitle: "Network Health Check",
+    description: "Scan your location, device and available network information to help us investigate your complaint.",
+    start: "Start Diagnostic Scan",
+    scanning: "Scanning...",
+    complete: "Diagnostic Scan Completed",
+    privacy: "Your location is accessed only with your permission. Review your results before sharing them.",
+    network: "Network Diagnostics",
+    connection: "Connection Type",
+    effective: "Effective Connection",
+    bandwidth: "Estimated Bandwidth",
+    rtt: "Estimated RTT",
+    response: "HTTPS Response Time",
+    stability: "HTTPS Request Success",
+    variation: "Response Variation",
+    requests: "Successful Requests",
+    radio: "Radio & Signal Information",
+    location: "Location Information",
+    latitude: "Latitude",
+    longitude: "Longitude",
+    accuracy: "Location Accuracy",
+    altitude: "Altitude",
+    locationStatus: "Location Status",
+    viewMap: "View Location on Map",
+    device: "Device Information",
+    shareTitle: "Share Diagnostic Results",
+    shareDescription: "Share the collected information with the technical support team.",
+    sendSMS: "Send Results via SMS",
+    share: "Share / Export Results",
+    copy: "Copy Diagnostic Report",
+    rescan: "Run Scan Again",
+    unsupported: "Not Supported by Browser",
+    unavailable: "Unavailable",
+    online: "Online",
+    offline: "Offline",
+    preparing: "Preparing diagnostic scan...",
+    checkingDevice: "Checking device information...",
+    checkingNetwork: "Checking network information...",
+    checkingLocation: "Acquiring location...",
+    testing: "Testing HTTPS connectivity...",
+    completed: "Scan completed",
+    acquired: "Location acquired",
+    denied: "Location permission denied",
+    timeout: "Location request timed out",
+    locationError: "Location unavailable",
+    insecure: "HTTPS required for location access",
+    copied: "Diagnostic report copied.",
+    copyFailed: "Unable to copy. Please copy the report manually.",
+    networkNotice: "Network estimates depend on browser support. Effective connection type does not identify the actual cellular radio technology.",
+    rfNotice: "Direct modem and radio measurements are not exposed to standard mobile browsers. Native application integration may be required.",
+    os: "Operating System",
+    browser: "Browser",
+    screen: "Screen Resolution",
+    language: "Device Language",
+    timezone: "Time Zone",
+    memory: "Estimated Device Memory",
+    cpu: "Logical CPU Threads",
+    platform: "Platform",
+    touch: "Touch Support",
+    yes: "Yes",
+    no: "No",
+    dataSaver: "Data Saver",
+    timestamp: "Scan Time"
+},
+
+ar: {
+    title: "التشخيص الذكي للشبكة",
+    subtitle: "طريقة أكثر ذكاءً لفهم تجربتك مع الشبكة",
+    scanTitle: "فحص حالة الشبكة",
+    description: "افحص موقعك ومعلومات جهازك والشبكة المتاحة لمساعدتنا في تشخيص المشكلة التي تواجهها.",
+    start: "بدء الفحص الذكي",
+    scanning: "جارٍ الفحص...",
+    complete: "اكتمل الفحص الذكي",
+    privacy: "يتم الوصول إلى موقعك بعد موافقتك فقط. يمكنك مراجعة النتائج قبل مشاركتها.",
+    network: "نتائج فحص الشبكة",
+    connection: "نوع الاتصال",
+    effective: "جودة الاتصال التقديرية",
+    bandwidth: "عرض النطاق التقديري",
+    rtt: "زمن الاستجابة التقديري",
+    response: "زمن استجابة HTTPS",
+    stability: "نسبة نجاح طلبات HTTPS",
+    variation: "تفاوت زمن الاستجابة",
+    requests: "الطلبات الناجحة",
+    radio: "معلومات الإشارة الراديوية",
+    location: "معلومات الموقع",
+    latitude: "خط العرض",
+    longitude: "خط الطول",
+    accuracy: "دقة الموقع",
+    altitude: "الارتفاع",
+    locationStatus: "حالة الموقع",
+    viewMap: "عرض الموقع على الخريطة",
+    device: "معلومات الجهاز",
+    shareTitle: "مشاركة نتائج الفحص",
+    shareDescription: "شارك المعلومات التي تم جمعها مع فريق الدعم الفني.",
+    sendSMS: "إرسال النتائج برسالة SMS",
+    share: "مشاركة / تصدير النتائج",
+    copy: "نسخ تقرير الفحص",
+    rescan: "إعادة الفحص",
+    unsupported: "غير مدعوم من المتصفح",
+    unavailable: "غير متاح",
+    online: "متصل",
+    offline: "غير متصل",
+    preparing: "جارٍ التحضير للفحص...",
+    checkingDevice: "جارٍ فحص معلومات الجهاز...",
+    checkingNetwork: "جارٍ فحص معلومات الشبكة...",
+    checkingLocation: "جارٍ تحديد الموقع...",
+    testing: "جارٍ فحص الاتصال بالخادم...",
+    completed: "اكتمل الفحص",
+    acquired: "تم تحديد الموقع",
+    denied: "لم يتم منح إذن الموقع",
+    timeout: "انتهت مهلة تحديد الموقع",
+    locationError: "تعذر تحديد الموقع",
+    insecure: "يتطلب تحديد الموقع اتصال HTTPS",
+    copied: "تم نسخ تقرير الفحص.",
+    copyFailed: "تعذر النسخ. يرجى نسخ التقرير يدوياً.",
+    networkNotice: "تعتمد معلومات الشبكة التقديرية على دعم المتصفح، ولا يمثل نوع الاتصال التقديري نوع الشبكة الراديوية الفعلي.",
+    rfNotice: "لا تسمح المتصفحات بالوصول المباشر إلى قياسات المودم والإشارة الراديوية. قد يتطلب ذلك تطوير خاصية داخل التطبيق.",
+    os: "نظام التشغيل",
+    browser: "المتصفح",
+    screen: "دقة الشاشة",
+    language: "لغة الجهاز",
+    timezone: "المنطقة الزمنية",
+    memory: "ذاكرة الجهاز التقديرية",
+    cpu: "عدد خيوط المعالج",
+    platform: "المنصة",
+    touch: "دعم اللمس",
+    yes: "نعم",
+    no: "لا",
+    dataSaver: "توفير البيانات",
+    timestamp: "وقت الفحص"
+},
+
+ckb: {
+    title: "پشکنینی زیرەکی تۆڕ",
+    subtitle: "ڕێگایەکی زیرەکتر بۆ تێگەیشتن لە ئەزموونی تۆڕ",
+    scanTitle: "پشکنینی دۆخی تۆڕ",
+    description: "زانیاری شوێن و ئامێر و تۆڕ بپشکنە بۆ چارەسەرکردنی کێشەکەت.",
+    start: "دەستپێکردنی پشکنین",
+    scanning: "پشکنین بەردەوامە...",
+    complete: "پشکنین تەواو بوو",
+    privacy: "شوێنەکەت تەنها بە ڕەزامەندی خۆت وەردەگیرێت. ئەنجامەکان پێش ناردن ببینە.",
+    network: "ئەنجامی پشکنینی تۆڕ",
+    connection: "جۆری پەیوەندی",
+    effective: "جۆری پەیوەندی خەمڵێنراو",
+    bandwidth: "پانی باندی خەمڵێنراو",
+    rtt: "کاتی وەڵامدانەوە",
+    response: "کاتی وەڵامی HTTPS",
+    stability: "ڕێژەی سەرکەوتنی HTTPS",
+    variation: "گۆڕانی کاتی وەڵام",
+    requests: "داواکاری سەرکەوتوو",
+    radio: "زانیاری سیگناڵ",
+    location: "زانیاری شوێن",
+    latitude: "پانی جوگرافی",
+    longitude: "درێژی جوگرافی",
+    accuracy: "وردی شوێن",
+    altitude: "بەرزی",
+    locationStatus: "دۆخی شوێن",
+    viewMap: "بینینی شوێن لە نەخشە",
+    device: "زانیاری ئامێر",
+    shareTitle: "هاوبەشکردنی ئەنجامەکان",
+    shareDescription: "ئەنجامەکان بۆ تیمی پشتگیری تەکنیکی بنێرە.",
+    sendSMS: "ناردنی ئەنجام بە SMS",
+    share: "هاوبەشکردنی ئەنجام",
+    copy: "کۆپیکردنی ڕاپۆرت",
+    rescan: "پشکنینەوە",
+    unsupported: "لە وێبگەڕدا پشتگیری ناکرێت",
+    unavailable: "بەردەست نییە",
+    online: "پەیوەستە",
+    offline: "پەیوەست نییە",
+    preparing: "ئامادەکردنی پشکنین...",
+    checkingDevice: "پشکنینی ئامێر...",
+    checkingNetwork: "پشکنینی تۆڕ...",
+    checkingLocation: "دیاریکردنی شوێن...",
+    testing: "پشکنینی پەیوەندی...",
+    completed: "پشکنین تەواو بوو",
+    acquired: "شوێن دیاری کرا",
+    denied: "ڕێگە بە شوێن نەدرا",
+    timeout: "کاتی داواکاری تەواو بوو",
+    locationError: "شوێن بەردەست نییە",
+    insecure: "HTTPS پێویستە",
+    copied: "ڕاپۆرت کۆپی کرا.",
+    copyFailed: "کۆپیکردن سەرکەوتوو نەبوو.",
+    networkNotice: "زانیاری تۆڕ بە پشتگیری وێبگەڕەکەوە بەستراوەتەوە.",
+    rfNotice: "پێوانەکانی سیگناڵ و مۆدێم لە وێبگەڕدا بەردەست نین.",
+    os: "سیستەمی کارپێکردن",
+    browser: "وێبگەڕ",
+    screen: "ڕوونی شاشە",
+    language: "زمانی ئامێر",
+    timezone: "ناوچەی کات",
+    memory: "بیرگەی خەمڵێنراو",
+    cpu: "ژمارەی CPU Threads",
+    platform: "پلاتفۆرم",
+    touch: "پشتگیری دەست لێدان",
+    yes: "بەڵێ",
+    no: "نەخێر",
+    dataSaver: "پاشەکەوتی داتا",
+    timestamp: "کاتی پشکنین"
 }
 
-async function startCheck() {
-  document.getElementById("results").style.display = "block";
+};
 
-  // Network Type
-  let netStatus = document.getElementById("net-status");
-  netStatus.className = "status loading";
-  await delay(1000);
-  let conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
-  if (conn && conn.effectiveType) {
-    netStatus.className = "status success";
-    document.getElementById("network-type").innerText = conn.effectiveType;
-  } else {
-    netStatus.className = "status error";
-    document.getElementById("network-type").innerText = "Not Available";
-  }
+function t(key) {
+    return translations[currentLang][key] ||
+           translations.en[key] ||
+           key;
+}
 
-  // Speed (Simulated)
-  let speedStatus = document.getElementById("speed-status");
-  speedStatus.className = "status loading";
-  await delay(2000);
-  speedStatus.className = "status success";
-  document.getElementById("download-speed").innerText = "Simulated ~5 Mbps";
+function setLanguage(lang) {
 
-  // Location
-  let locStatus = document.getElementById("loc-status");
-  locStatus.className = "status loading";
-  navigator.geolocation.getCurrentPosition(
-    (pos) => {
-      locStatus.className = "status success";
-      const coords = `https://maps.google.com/?q=${pos.coords.latitude},${pos.coords.longitude}`;
-      document.getElementById("location").innerText = coords;
-      document.getElementById("sendBtn").style.display = "inline-block";
-    },
-    (err) => {
-      locStatus.className = "status error";
-      document.getElementById("location").innerText = "Location not available";
-      document.getElementById("sendBtn").style.display = "inline-block";
+    if (scanRunning) return;
+
+    currentLang = lang;
+
+    document.documentElement.lang = lang;
+
+    document.documentElement.dir =
+        lang === "en" ? "ltr" : "rtl";
+
+    document.querySelectorAll("[data-i18n]")
+        .forEach(element => {
+            element.textContent = t(element.dataset.i18n);
+        });
+
+    document.querySelectorAll(".language button")
+        .forEach(button => {
+            button.classList.remove("active");
+        });
+
+    $("lang-" + lang).classList.add("active");
+
+    if (diagnostic) {
+        renderResults();
+        $("scan-title").textContent = t("complete");
+        $("scan-button").textContent = t("rescan");
+        $("progress-status").textContent = t("completed");
     }
-  );
 }
 
-function sendResultsViaSMS() {
-  const network = document.getElementById("network-type").innerText;
-  const download = document.getElementById("download-speed").innerText;
-  const location = document.getElementById("location").innerText;
-  const results = `Network: ${network}
-Download: ${download}
-Location: ${location}`;
 
-  const smsNumber = "+9647701180059";
-  const smsBody = encodeURIComponent("Asiacell Diagnostic Results:
-" + results);
-  const smsLink = `sms:${smsNumber}?body=${smsBody}`;
+/* =========================================
+   DEVICE DETECTION
+========================================= */
 
-  window.location.href = smsLink;
+function detectBrowser() {
+
+    if (/EdgiOS|EdgA|Edg\//i.test(ua)) return "Edge";
+    if (/SamsungBrowser/i.test(ua)) return "Samsung Internet";
+    if (/OPR|Opera/i.test(ua)) return "Opera";
+    if (/CriOS|Chrome/i.test(ua)) return "Chrome";
+    if (/FxiOS|Firefox/i.test(ua)) return "Firefox";
+    if (/Safari/i.test(ua)) return "Safari";
+
+    return "Unknown Browser";
 }
+
+function detectOS() {
+
+    if (isiOS) {
+
+        const match = ua.match(/OS (\d+[_\d]*)/);
+
+        return match
+            ? "iOS " + match[1].replace(/_/g, ".")
+            : "iOS / iPadOS";
+    }
+
+    if (isAndroid) {
+
+        const match = ua.match(/Android\s([\d.]+)/);
+
+        return match
+            ? "Android " + match[1]
+            : "Android";
+    }
+
+    if (/Windows/i.test(ua)) return "Windows";
+    if (/Macintosh|Mac OS/i.test(ua)) return "macOS";
+    if (/Linux/i.test(ua)) return "Linux";
+
+    return "Unknown OS";
+}
+
+function getDeviceInformation() {
+
+    return {
+        os: detectOS(),
+        browser: detectBrowser(),
+
+        screen:
+            screen.width + " × " +
+            screen.height + " CSS px",
+
+        language: navigator.language || null,
+
+        timezone:
+            Intl.DateTimeFormat()
+                .resolvedOptions().timeZone || null,
+
+        memory:
+            typeof navigator.deviceMemory === "number"
+                ? navigator.deviceMemory + " GB"
+                : null,
+
+        cpu: navigator.hardwareConcurrency || null,
+
+        platform:
+            navigator.userAgentData?.platform ||
+            navigator.platform ||
+            null,
+
+        touch: navigator.maxTouchPoints > 0
+    };
+}
+
+
+/* =========================================
+   NETWORK INFORMATION API
+========================================= */
+
+function getNetworkInformation() {
+
+    const connection =
+        navigator.connection ||
+        navigator.mozConnection ||
+        navigator.webkitConnection;
+
+    const numberOrNull = value =>
+        typeof value === "number" &&
+        Number.isFinite(value)
+            ? value
+            : null;
+
+    return {
+
+        online: navigator.onLine,
+
+        supported: Boolean(connection),
+
+        type: connection?.type || null,
+
+        effectiveType:
+            connection?.effectiveType || null,
+
+        downlink:
+            numberOrNull(connection?.downlink),
+
+        rtt:
+            numberOrNull(connection?.rtt),
+
+        saveData:
+            typeof connection?.saveData === "boolean"
+                ? connection.saveData
+                : null
+    };
+}
+
+
+/* =========================================
+   GPS / LOCATION
+========================================= */
+
+function getLocation() {
+
+    return new Promise(resolve => {
+
+        if (!window.isSecureContext) {
+
+            resolve({
+                success: false,
+                status: "insecure"
+            });
+
+            return;
+        }
+
+        if (!navigator.geolocation) {
+
+            resolve({
+                success: false,
+                status: "unsupported"
+            });
+
+            return;
+        }
+
+        let settled = false;
+
+        const finish = result => {
+
+            if (settled) return;
+
+            settled = true;
+            clearTimeout(watchdog);
+            resolve(result);
+        };
+
+        const watchdog = setTimeout(() => {
+            finish({
+                success: false,
+                status: "timeout"
+            });
+        }, CONFIG.locationTimeout + 5000);
+
+        navigator.geolocation.getCurrentPosition(
+
+            position => {
+
+                const c = position.coords;
+
+                finish({
+                    success: true,
+                    status: "acquired",
+                    latitude: c.latitude,
+                    longitude: c.longitude,
+                    accuracy: c.accuracy,
+                    altitude: c.altitude,
+                    timestamp:
+                        new Date(position.timestamp)
+                            .toISOString()
+                });
+            },
+
+            error => {
+
+                let status = "locationError";
+
+                if (error.code === 1)
+                    status = "denied";
+
+                if (error.code === 3)
+                    status = "timeout";
+
+                finish({
+                    success: false,
+                    status
+                });
+            },
+
+            {
+                enableHighAccuracy: true,
+                timeout: CONFIG.locationTimeout,
+                maximumAge: 0
+            }
+        );
+    });
+}
+
+
+/* =========================================
+   HTTPS CONNECTIVITY TEST
+   This is not ICMP ping or RF measurement.
+========================================= */
+
+async function testConnectivity(onProgress) {
+
+    const samples = [];
+    let failures = 0;
+
+    for (let i = 0; i < CONFIG.requestCount; i++) {
+
+        const controller = new AbortController();
+
+        const timeout = setTimeout(
+            () => controller.abort(),
+            CONFIG.requestTimeout
+        );
+
+        try {
+
+            const url = new URL(
+                CONFIG.testURL,
+                window.location.origin
+            );
+
+            url.searchParams.set(
+                "_diagnostic",
+                Date.now() + "-" + i
+            );
+
+            const start = performance.now();
+
+            const response = await fetch(url.href, {
+                method: "GET",
+                cache: "no-store",
+                credentials: "omit",
+                signal: controller.signal
+            });
+
+            if (!response.ok) {
+                throw new Error("HTTP " + response.status);
+            }
+
+            // Measure time until response headers arrive.
+            const elapsed = performance.now() - start;
+
+            samples.push(elapsed);
+
+            if (response.body) {
+                response.body.cancel().catch(() => {});
+            }
+
+        } catch (error) {
+
+            failures++;
+
+        } finally {
+
+            clearTimeout(timeout);
+        }
+
+        if (onProgress) {
+            onProgress(i + 1, CONFIG.requestCount);
+        }
+
+        if (i < CONFIG.requestCount - 1) {
+            await new Promise(
+                resolve => setTimeout(resolve, 350)
+            );
+        }
+    }
+
+    const average = samples.length
+        ? samples.reduce((a, b) => a + b, 0) /
+          samples.length
+        : null;
+
+    const variation = samples.length > 1
+        ? Math.sqrt(
+            samples.reduce(
+                (sum, value) =>
+                    sum + Math.pow(value - average, 2),
+                0
+            ) / samples.length
+          )
+        : null;
+
+    return {
+
+        total: CONFIG.requestCount,
+
+        successful: samples.length,
+
+        failed: failures,
+
+        successRate:
+            samples.length / CONFIG.requestCount * 100,
+
+        average:
+            average === null
+                ? null
+                : Math.round(average),
+
+        variation:
+            variation === null
+                ? null
+                : Math.round(variation),
+
+        samples:
+            samples.map(value => Math.round(value))
+    };
+}
+
+
+/* =========================================
+   RADIO FREQUENCY CAPABILITIES
+
+   Standard browser APIs cannot read these
+   modem measurements. Never simulate values.
+========================================= */
+
+function getRadioInformation() {
+
+    return {
+        signalStrength: null,
+        radioType: null,
+        rsrp: null,
+        rsrq: null,
+        sinr: null,
+        rssi: null,
+        cellID: null,
+        pci: null,
+        frequencyBand: null,
+        congestion: null
+    };
+}
+
+
+/* =========================================
+   UI HELPERS
+========================================= */
+
+function setProgress(percent, status) {
+
+    $("progress-area").style.display = "block";
+
+    $("progress-bar").style.width = percent + "%";
+
+    $("progress-percent").textContent =
+        Math.round(percent) + "%";
+
+    $("progress-status").textContent = status;
+}
+
+function setMetric(id, value, unavailableText) {
+
+    const element = $(id);
+
+    const unavailable =
+        value === null ||
+        value === undefined ||
+        value === "" ||
+        value === "unknown";
+
+    element.textContent = unavailable
+        ? unavailableText || t("unsupported")
+        : value;
+
+    element.classList.toggle(
+        "unavailable",
+        unavailable
+    );
+
+    element.classList.toggle(
+        "small",
+        !unavailable && String(value).length > 18
+    );
+}
+
+function addDetail(container, label, value) {
+
+    const row = document.createElement("div");
+    row.className = "detail-row";
+
+    const left = document.createElement("span");
+    left.className = "detail-label";
+    left.textContent = label;
+
+    const right = document.createElement("span");
+    right.className = "detail-value";
+
+    right.textContent =
+        value === null || value === undefined
+            ? t("unsupported")
+            : String(value);
+
+    row.append(left, right);
+    container.appendChild(row);
+}
+
+
+/* =========================================
+   MAIN DIAGNOSTIC SCAN
+========================================= */
+
+async function startScan() {
+
+    if (scanRunning) return;
+
+    scanRunning = true;
+    diagnostic = null;
+
+    $("scan-button").disabled = true;
+    $("scan-button").textContent = t("scanning");
+
+    document.querySelectorAll(".language button")
+        .forEach(button => button.disabled = true);
+
+    $("radar").classList.remove("complete");
+    $("radar").classList.add("scanning");
+
+    $("scan-title").textContent = t("scanTitle");
+
+    [
+        "network-card",
+        "rf-card",
+        "location-card",
+        "device-card",
+        "share-card"
+    ].forEach(id => $(id).classList.add("hidden"));
+
+    setProgress(5, t("preparing"));
+
+    try {
+
+        // Request location directly from the user's action.
+        const locationPromise = getLocation();
+
+        setProgress(15, t("checkingDevice"));
+
+        const device = getDeviceInformation();
+
+        setProgress(25, t("checkingNetwork"));
+
+        const network = getNetworkInformation();
+
+        const radio = getRadioInformation();
+
+        setProgress(35, t("checkingLocation"));
+
+        const location = await locationPromise;
+
+        setProgress(55, t("testing"));
+
+        const connectivity = await testConnectivity(
+            (completed, total) => {
+
+                setProgress(
+                    55 + completed / total * 40,
+                    t("testing") +
+                    " " + completed + "/" + total
+                );
+            }
+        );
+
+        diagnostic = {
+            timestamp: new Date().toISOString(),
+            device,
+            network,
+            radio,
+            location,
+            connectivity
+        };
+
+        renderResults();
+
+        setProgress(100, t("completed"));
+
+        $("radar").classList.add("complete");
+
+        $("scan-title").textContent = t("complete");
+
+        $("scan-button").textContent = t("rescan");
+
+    } catch (error) {
+
+        console.error("Diagnostic scan failed:", error);
+
+        setProgress(0, t("unavailable"));
+
+        $("scan-button").textContent = t("rescan");
+
+    } finally {
+
+        scanRunning = false;
+
+        $("radar").classList.remove("scanning");
+
+        $("scan-button").disabled = false;
+
+        document.querySelectorAll(".language button")
+            .forEach(button => button.disabled = false);
+    }
+}
+
+
+/* =========================================
+   RENDER DIAGNOSTIC RESULTS
+========================================= */
+
+function renderResults() {
+
+    if (!diagnostic) return;
+
+    const n = diagnostic.network;
+    const c = diagnostic.connectivity;
+    const l = diagnostic.location;
+    const d = diagnostic.device;
+
+    $("online-badge").textContent =
+        n.online ? t("online") : t("offline");
+
+    $("online-badge").classList.toggle(
+        "online",
+        n.online
+    );
+
+    setMetric(
+        "connection-type",
+        n.type === "unknown" ? null : n.type
+    );
+
+    setMetric(
+        "effective-type",
+        n.effectiveType
+            ? n.effectiveType.toUpperCase() + " (est.)"
+            : null
+    );
+
+    setMetric(
+        "bandwidth",
+        n.downlink !== null
+            ? n.downlink + " Mbps"
+            : null
+    );
+
+    setMetric(
+        "rtt",
+        n.rtt !== null
+            ? n.rtt + " ms"
+            : null
+    );
+
+    setMetric(
+        "response-time",
+        c.average !== null
+            ? c.average + " ms"
+            : null,
+        t("unavailable")
+    );
+
+    setMetric(
+        "stability",
+        Math.round(c.successRate) + "%"
+    );
+
+    setMetric(
+        "variation",
+        c.variation !== null
+            ? c.variation + " ms"
+            : null,
+        t("unavailable")
+    );
+
+    setMetric(
+        "requests",
+        c.successful + " / " + c.total
+    );
+
+    // RF information
+
+    const rfContainer = $("rf-results");
+    rfContainer.replaceChildren();
+
+    const rfLabels = {
+
+        signalStrength: "Signal Strength (dBm)",
+        radioType: "Actual Radio Type (2G/3G/4G/5G)",
+        rsrp: "RSRP (dBm)",
+        rsrq: "RSRQ (dB)",
+        sinr: "SINR (dB)",
+        rssi: "RSSI (dBm)",
+        cellID: "Cell ID",
+        pci: "PCI",
+        frequencyBand: "Frequency Band",
+        congestion: "Radio Network Congestion"
+    };
+
+    Object.entries(rfLabels).forEach(
+        ([key, label]) => {
+
+            addDetail(
+                rfContainer,
+                label,
+                diagnostic.radio[key]
+            );
+        }
+    );
+
+    // Location
+
+    $("location-status").textContent = t(l.status);
+
+    $("map-link").classList.add("hidden");
+    $("map-link").removeAttribute("href");
+
+    if (l.success) {
+
+        $("latitude").textContent =
+            l.latitude.toFixed(6);
+
+        $("longitude").textContent =
+            l.longitude.toFixed(6);
+
+        $("accuracy").textContent =
+            "± " + Math.round(l.accuracy) + " m";
+
+        $("altitude").textContent =
+            l.altitude !== null
+                ? Math.round(l.altitude) + " m"
+                : t("unavailable");
+
+        $("map-link").href =
+            "https://maps.google.com/?q=" +
+            l.latitude + "," + l.longitude;
+
+        $("map-link").classList.remove("hidden");
+
+    } else {
+
+        [
+            "latitude",
+            "longitude",
+            "accuracy",
+            "altitude"
+        ].forEach(id => {
+            $(id).textContent = t("unavailable");
+        });
+    }
+
+    // Device information
+
+    const deviceContainer = $("device-results");
+    deviceContainer.replaceChildren();
+
+    addDetail(deviceContainer, t("os"), d.os);
+    addDetail(deviceContainer, t("browser"), d.browser);
+    addDetail(deviceContainer, t("screen"), d.screen);
+    addDetail(deviceContainer, t("language"), d.language);
+    addDetail(deviceContainer, t("timezone"), d.timezone);
+    addDetail(deviceContainer, t("memory"), d.memory);
+    addDetail(deviceContainer, t("cpu"), d.cpu);
+    addDetail(deviceContainer, t("platform"), d.platform);
+
+    addDetail(
+        deviceContainer,
+        t("touch"),
+        d.touch ? t("yes") : t("no")
+    );
+
+    addDetail(
+        deviceContainer,
+        t("dataSaver"),
+        n.saveData === null
+            ? null
+            : n.saveData ? t("yes") : t("no")
+    );
+
+    addDetail(
+        deviceContainer,
+        t("timestamp"),
+        new Date(diagnostic.timestamp)
+            .toLocaleString(currentLang)
+    );
+
+    [
+        "network-card",
+        "rf-card",
+        "location-card",
+        "device-card",
+        "share-card"
+    ].forEach(id => $(id).classList.remove("hidden"));
+}
+
+
+/* =========================================
+   GENERATE TECHNICAL REPORT
+========================================= */
+
+function generateReport(compact = false) {
+
+    if (!diagnostic) return "";
+
+    const n = diagnostic.network;
+    const c = diagnostic.connectivity;
+    const l = diagnostic.location;
+    const d = diagnostic.device;
+
+    const val = (value, unit = "") =>
+        value === null || value === undefined
+            ? "N/A"
+            : value + unit;
+
+    const lines = [
+
+        "ASIACELL NETWORK DIAGNOSTICS V2.0",
+        "Time: " + diagnostic.timestamp,
+        "",
+        "DEVICE",
+        "OS: " + d.os,
+        "Browser: " + d.browser,
+        "",
+        "NETWORK",
+        "Online: " + n.online,
+        "Connection: " + val(n.type),
+        "Effective Type (estimated): " +
+            val(n.effectiveType),
+        "Estimated RTT: " + val(n.rtt, " ms"),
+        "Estimated Bandwidth: " +
+            val(n.downlink, " Mbps"),
+        "HTTPS Response: " +
+            val(c.average, " ms"),
+        "HTTPS Success: " +
+            c.successful + "/" + c.total,
+        "Response Variation: " +
+            val(c.variation, " ms"),
+        "",
+        "LOCATION",
+        "Status: " + l.status
+    ];
+
+    if (l.success) {
+
+        lines.push(
+            "Latitude: " + l.latitude.toFixed(6),
+            "Longitude: " + l.longitude.toFixed(6),
+            "Accuracy: " +
+                Math.round(l.accuracy) + " m",
+            "Map: https://maps.google.com/?q=" +
+                l.latitude + "," + l.longitude
+        );
+    }
+
+    lines.push(
+        "",
+        "RF: Direct modem measurements unavailable."
+    );
+
+    if (!compact) {
+
+        lines.push(
+            "",
+            "ADDITIONAL INFORMATION",
+            "Screen: " + d.screen,
+            "Platform: " + val(d.platform),
+            "Memory: " + val(d.memory),
+            "CPU Threads: " + val(d.cpu),
+            "Language: " + val(d.language),
+            "Time Zone: " + val(d.timezone),
+            "Data Saver: " + val(n.saveData),
+            "HTTPS Samples (ms): " +
+                c.samples.join(", "),
+            "",
+            "Note: Effective connection type is not actual radio technology.",
+            "HTTPS response time is not ICMP ping.",
+            "HTTPS failures are not measured packet loss.",
+            "Congestion and RF metrics cannot be read directly."
+        );
+    }
+
+    return lines.join("\n");
+}
+
+
+/* =========================================
+   SMS SHARING
+========================================= */
+
+function sendSMS() {
+
+    if (!diagnostic) return;
+
+    const report = generateReport(true);
+
+    const separator = isiOS ? "&" : "?";
+
+    const smsURL =
+        "sms:" +
+        CONFIG.smsNumber +
+        separator +
+        "body=" +
+        encodeURIComponent(report);
+
+    window.location.href = smsURL;
+}
+
+
+/* =========================================
+   NATIVE SHARE / REPORT EXPORT
+========================================= */
+
+async function shareResults() {
+
+    if (!diagnostic) return;
+
+    const report = generateReport();
+
+    if (navigator.share) {
+
+        try {
+
+            await navigator.share({
+                title: "Asiacell Diagnostic Report",
+                text: report
+            });
+
+            return;
+
+        } catch (error) {
+
+            if (error.name === "AbortError") return;
+        }
+    }
+
+    // Export text file if native sharing is unavailable.
+
+    const blob = new Blob(
+        [report],
+        { type: "text/plain;charset=utf-8" }
+    );
+
+    const url = URL.createObjectURL(blob);
+
+    const link = document.createElement("a");
+
+    link.href = url;
+    link.download = "Asiacell_Diagnostic_Report.txt";
+
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+
+    setTimeout(
+        () => URL.revokeObjectURL(url),
+        1000
+    );
+}
+
+
+/* =========================================
+   COPY REPORT
+========================================= */
+
+async function copyResults() {
+
+    if (!diagnostic) return;
+
+    const report = generateReport();
+
+    try {
+
+        await navigator.clipboard.writeText(report);
+
+        alert(t("copied"));
+
+    } catch (error) {
+
+        const textarea = document.createElement("textarea");
+
+        textarea.value = report;
+
+        textarea.style.width = "100%";
+        textarea.style.height = "220px";
+        textarea.style.marginTop = "15px";
+        textarea.style.direction = "ltr";
+        textarea.readOnly = true;
+
+        $("share-card").appendChild(textarea);
+
+        textarea.focus();
+        textarea.select();
+
+        alert(t("copyFailed"));
+    }
+}
+
+
+/* =========================================
+   INITIALIZATION
+========================================= */
+
+setLanguage("en");
+
 </script>
+
 </body>
 </html>
